@@ -16,6 +16,9 @@
 
 ### Changed
 
+- 小说栏目并入实验室：`docs/novel/` 整体移到 `docs/lab/novel/`（网址由 `/novel/...` 变为 `/lab/novel/...`，旧地址不做重定向），`zensical.toml` 的顶层「小说」nav 块删除，改为「实验室」下的末项子分组，内部路径统一加 `lab/` 前缀。`llmstxt` 的「实验室」分节为 `lab/**/*.md`，原「小说」不在独立分节中，迁移后仍由该分节收录，无需改配置。
+- `docs/lab/index.md` 同步补充小说入口：顶栏滚动条与 Hero 文案加入「小说」，新增「连载小说 · 2 部」统计项与指向 `novel/` 的卡片。
+- `docs/lab/project/index.md`（Workbench 项目页）追平代码基线 v1.3.0 → **v1.4.2**：能力卡片更新为 18 个内置工具、Todo 四视图与重复/多重提醒/标签、预览面统一（行号 + 面包屑操作 + 状态栏）、独立 `/m` 移动端视图集与深色、定时任务结果改为站内信 + 审计优先（邮件显式开启）、新增「站内信与审计」卡片；新增两节决策（通知先落站内信、移动端不是缩小的桌面）与三条踩坑（审计中间件截断请求体、工具结果重复存储、xgo 的 windows target 语义）。`docs/lab/index.md` 的 Workbench 卡片版本徽标与描述同步到 v1.4.2。
 - `scripts/gen_seo.py` 的 llms 两段逻辑由官方 `llmstxt` 接管、RSS 逻辑由官方 `rss` 接管；构建前不再向 `docs/` 生成 `llms.txt` / `llms-full.txt` / `rss.xml`，改为构建时直接输出到 `site/`。
 - 站内 RSS 入口统一指向 `feed_rss_created.xml`：`zensical.toml` 的 `extra.social`、`overrides/main.html` 的 RSS autodiscovery，并恢复 `docs/index.md` 首页 RSS 订阅按钮。对外旧地址 `/rss.xml` 不再提供（未加 redirect：静态 HTML 重定向对 RSS 阅读器无效）。
 - 分享预览从全站共用一张 `og-card.png` 改为官方 `social` 插件按页生成 PNG；`overrides/main.html` 移除手写的 `og:image` / `og:image:width` / `og:image:height` / `twitter:image` 以免与插件输出重复，`og_image` 变量保留给 JSON-LD 的 `image` 字段（结构化数据仍引用统一固定卡）。`scripts/og_card.py` 与 `docs/assets/images/og-card.png` 保留。

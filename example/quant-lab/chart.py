@@ -51,6 +51,7 @@ from analyze import (
     load,
     ma_columns,
     perf_metrics,
+    regime_components,
     regime_mask,
     signal_bulls,
     state_backtest,
@@ -473,7 +474,9 @@ def make_chart(symbol: str, period: str) -> Path:
     cards = []
     last = df.iloc[-1]
     if rmask is not None:
-        score = int(rmask.iloc[-1])
+        # rmask 是「三条件全过」的布尔掩码，取 int 只能得到 0/1；展示的 x/3 要用逐条件计分
+        comp = regime_components(df)
+        score = int(comp["score"].iloc[-1]) if comp is not None else 0
         cards.append(
             f"<b>市场状态</b> {last['date'].date()}　close={last['close']:g}"
             f"　ADX={last['adx']:.1f}　粘合={last['cohesion']:.1%}"

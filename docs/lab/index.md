@@ -9,16 +9,18 @@ hide:
 <div class="hero-topbar">
   <div class="announce-bar">
     <div class="announce-track">
-      <span class="announce-item">✦ 实验室 · 项目 / 示例 / 工具 / 电子书</span>
+      <span class="announce-item">✦ 实验室 · 项目 / 示例 / 工具 / 电子书 / 小说</span>
       <span class="announce-item">🛠️ 自研工作台 · Go + SQLite 单二进制</span>
       <span class="announce-item">📦 博客示例 · 5 组 88 个 Go 文件</span>
       <span class="announce-item">⌨️ 效率工具 · 持续收录</span>
       <span class="announce-item">📚 电子书架 · 原件入库</span>
-      <span class="announce-item">✦ 实验室 · 项目 / 示例 / 工具 / 电子书</span>
+      <span class="announce-item">✍️ 连载小说 · 一部向古，一部向今</span>
+      <span class="announce-item">✦ 实验室 · 项目 / 示例 / 工具 / 电子书 / 小说</span>
       <span class="announce-item">🛠️ 自研工作台 · Go + SQLite 单二进制</span>
       <span class="announce-item">📦 博客示例 · 5 组 88 个 Go 文件</span>
       <span class="announce-item">⌨️ 效率工具 · 持续收录</span>
       <span class="announce-item">📚 电子书架 · 原件入库</span>
+      <span class="announce-item">✍️ 连载小说 · 一部向古，一部向今</span>
     </div>
   </div>
 </div>
@@ -27,7 +29,7 @@ hide:
 <div class="hero">
   <div class="hero__inner">
     <h1>🧪 实验室</h1>
-    <p class="hero__desc">我的开发阵地——自研项目、博客示例代码、效率工具与电子书架。不是演示项目的堆砌，而是天天在用的东西。</p>
+    <p class="hero__desc">我的开发阵地——自研项目、博客示例代码、效率工具、电子书架，还有连载小说。不是演示项目的堆砌，而是天天在用的东西。</p>
     <div class="stats stats--bare">
       <div class="stat">
         <div class="stat__num">2</div>
@@ -49,6 +51,10 @@ hide:
         <div class="stat__num">1</div>
         <div class="stat__label">电子书</div>
       </div>
+      <div class="stat">
+        <div class="stat__num">2</div>
+        <div class="stat__label">连载小说</div>
+      </div>
     </div>
   </div>
 </div>
@@ -61,8 +67,8 @@ hide:
     <div class="icon-box violet">🛠️</div>
     <div class="card__body">
       <div class="card__title">Workbench 项目</div>
-      <div class="card__desc">Go + SQLite 单二进制个人开发工作台：文件浏览与上传管理、Todo 看板、组织与角色、分享下载、Markdown 折叠目录、移动端适配，数据完全自持。</div>
-      <span class="badge badge--success">v1.1.4 · 持续迭代</span>
+      <div class="card__desc">Go + SQLite 单二进制个人开发工作台：文件浏览与上传管理、Todo 四视图日历与重复提醒、组织与角色、分享下载、AI 助手与定时编排、站内信与全平台审计，数据完全自持。</div>
+      <span class="badge badge--success">v1.4.2 · 持续迭代</span>
     </div>
   </a>
 
@@ -99,6 +105,15 @@ hide:
       <div class="card__title">电子书</div>
       <div class="card__desc">书架：PDF 原件入库、站点直接伺服，在线阅读与下载皆可，链接永不过期。首本：xv6 教学操作系统书。</div>
       <span class="badge badge--success">持续收录</span>
+    </div>
+  </a>
+
+  <a href="novel/" class="card card--link card--pad card--row">
+    <div class="icon-box teal">✍️</div>
+    <div class="card__body">
+      <div class="card__title">连载小说</div>
+      <div class="card__desc">两本在写：《重塑大明之天下有数》把现代思维放进元末乡村，《第一根K线》贴着真实行情写一个刚毕业的年轻人。没有金手指，本事都靠自己长。</div>
+      <span class="badge badge--success">2 部连载</span>
     </div>
   </a>
 

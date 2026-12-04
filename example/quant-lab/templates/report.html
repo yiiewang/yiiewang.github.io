@@ -2,148 +2,596 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 12px; font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #fafafa; }
-  /* ① 顶栏：标题 + 策略选择 + 策略指标，压成一行 */
-  .topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-            background: #fff; border: 1px solid #e5e5e5; border-radius: 3px;
-            padding: 6px 12px; margin-bottom: 6px; }
-  .topbar .spacer { flex: 1 1 auto; }
-  .topbar select { font-size: 13px; padding: 2px 6px; max-width: 300px; }
-  #symTitle { font-size: 16px; font-weight: 700; color: #222; white-space: nowrap; }
-  #symTitle .code { color: #c23531; }
-  #symTitle .meta { font-size: 12px; font-weight: 400; color: #888; margin-left: 8px; }
-  #summary { color: #555; font-size: 12.5px; white-space: nowrap; }
-  #summary b { color: #c23531; }
-  .cards { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-  .card { background: #fff; border: 1px solid #e5e5e5; padding: 6px 12px;
-          font-size: 12.5px; color: #444; border-radius: 3px; }
-  .card b { color: #c23531; }
-  #densityBar { margin-bottom: 8px; font-size: 12.5px; padding: 5px 12px; border-radius: 3px; }
-  #densityBar.density-high { background: #fff0f0; border: 1px solid #f5c6c6; color: #c23531; font-weight: 600; }
-  #densityBar.density-mid { background: #fff8e6; border: 1px solid #f0e0b0; color: #8a6d3b; }
-  #densityBar.density-low { background: #f5f5f5; border: 1px solid #e5e5e5; color: #888; }
-  #densityBar .dt { display: inline-block; margin-right: 8px; font-size: 11.5px; color: #666; }
-  #densityBar .dir-b { color: #e6a23c; }
-  #densityBar .dir-s { color: #6c5ce7; }
-  #densityBar .dir-w { color: #aaa; }
-  /* ③ 分区容器：每个信息块带标题条，建立层次 */
-  .sec { background: #fff; border: 1px solid #e5e5e5; border-radius: 3px; margin-bottom: 8px; }
-  .sec:last-child { margin-bottom: 0; }
-  .sec-h { font-size: 11.5px; color: #777; font-weight: 600; padding: 4px 10px;
-           border-bottom: 1px solid #f0f0f0; background: #fcfcfc; letter-spacing: .3px; }
-  .sec-b { padding: 6px 10px; }
-  .main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 10px; align-items: start; }
-  .charts { min-width: 0; }
-  /* 侧栏状态面板：纵向紧凑排列 */
-  #stateBox { display: flex; flex-direction: column; gap: 5px; }
-  .state-group { background: #fcfcfc; border: 1px solid #f0f0f0; border-radius: 3px; padding: 4px 8px; }
-  .state-group h4 { margin: 0 0 1px; font-size: 11px; color: #aaa; font-weight: 600; }
-  .state-row { display: flex; justify-content: space-between; gap: 10px;
-               font-size: 11.5px; line-height: 1.65; }
-  .state-row .k { color: #777; white-space: nowrap; }
-  .state-row .v { color: #333; text-align: right; white-space: nowrap; }
+  body { margin: 0; padding: 12px; background: #f4f1e9; color: #333;
+         font: 13px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .app { max-width: 1500px; margin: 0 auto; }
+  .dim { color: #9a927f; }
+  .pos { color: #c23531; } .neg { color: #2e8b57; }
+  .card { background: #fff; border: 1px solid #e7e0d0; border-radius: 8px; }
+  .tip { color: #a49a85; font-size: 11.5px; margin: 8px 2px 2px; }
+
+  /* 顶栏 */
+  .top { display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin-bottom: 10px; }
+  .brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  #symTitle .code { font-size: 17px; font-weight: 700; color: #c23531; }
+  #symTitle b { font-size: 15px; }
+  #symTitle .meta { font-size: 11.5px; color: #a49a85; margin-left: 6px; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 11.5px; padding: 2px 9px; border-radius: 11px; background: #f7f3e8;
+          color: #7a6a4a; border: 1px solid #efe6d0; white-space: nowrap; }
+  .pill.state { background: #fff4e2; border-color: #f0dcb6; color: #a5761f; font-weight: 600; }
+  #helpBtn { font: inherit; font-size: 11.5px; border: 1px solid #e7e0d0; background: #fff;
+             color: #8a6d3b; border-radius: 11px; padding: 2px 10px; cursor: pointer; }
+  #helpBtn:hover { background: #fff8e8; }
+
+  /* 三栏 */
+  .layout2 { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .sidecol { display: grid; gap: 10px; align-content: start;
+             position: sticky; top: 10px; max-height: calc(100vh - 24px); overflow-y: auto; padding-right: 2px; }
+  .main { display: grid; gap: 10px; min-width: 0; }
+  .panel-blocks { display: grid; gap: 10px; min-width: 0; }
+  .pname { padding: 2px 12px 6px; font-size: 12.5px; font-weight: 600; color: #4a3a1a; word-break: break-all; }
+
+  /* 左栏：策略导航 */
+  .rail { padding: 10px 10px 12px; background: #fbf9f2; }
+  .rail-h { display: flex; align-items: baseline; justify-content: space-between;
+            font-size: 12px; color: #8a6d3b; font-weight: 600; padding: 0 2px 6px; }
+  .search { width: 100%; margin-bottom: 9px; height: 28px; border: 1px solid #ece5d5;
+            border-radius: 5px; background: #fff; color: #5c5546; font: inherit; font-size: 12px;
+            padding: 0 9px; outline: none; }
+  .search:focus { border-color: #d9bd85; }
+  .search::placeholder { color: #b3a98f; }
+  .rail-label { font-size: 10px; letter-spacing: .4px; color: #b0a184; margin: 9px 2px 5px; }
+  .cur { border: 1px solid #efd9ae; background: #fffaf0; border-radius: 6px; padding: 7px 9px; }
+  .cur-name { font-weight: 600; font-size: 13px; color: #4a3a1a; word-break: break-all; }
+  .cur-sub { font-size: 11px; color: #a08a5e; margin-top: 1px; }
+  .cur-metrics { margin-top: 6px; display: flex; gap: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #fff;
+          border: 1px solid #ece5d5; color: #7c6c4a; cursor: pointer; }
+  .chip i { font-style: normal; color: #b6a986; margin-left: 3px; font-size: 10px; }
+  .chip.on { background: #fff0d4; border-color: #e9c98a; color: #8a5b13; font-weight: 600; }
+  .list { margin-top: 6px; border: 1px solid #f0e9da; border-radius: 6px; background: #fff; padding: 4px; }
+  .list-row { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px;
+              font-size: 12px; cursor: pointer; }
+  .list-row:hover { background: #fff8ea; }
+  .list-row.on { background: #fff0d4; }
+  .list-row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list-row b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .rail-foot { font-size: 10.5px; color: #b3a98f; margin-top: 10px; line-height: 1.5; }
+  .rail-close { display: none; margin-left: auto; border: 0; background: transparent; color: #8a6d3b; font-size: 13px; cursor: pointer; }
+  .m-strategy { display: none; align-items: center; gap: 8px; padding: 9px 12px; font: inherit;
+                font-size: 12.5px; text-align: left; cursor: pointer; color: #333; }
+  .m-strategy .ms-k { color: #a49a85; font-size: 11px; }
+  .m-strategy b { font-weight: 600; }
+  .m-strategy .ms-m { margin-left: auto; font-weight: 600; }
+  .m-strategy .ms-arrow { color: #8a6d3b; }
+
+  /* 卡片头 / 图例 / 页签 */
+  .card-h { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #f2ecdf; flex-wrap: wrap; }
+  .card-h .t { font-size: 13.5px; font-weight: 600; }
+  .card-h .sub { font-size: 11px; color: #a49a85; }
+  .h-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: #8c8471; }
+  .hold-pill { font-size: 11px; padding: 1px 8px; border-radius: 10px; background: #f3f1ea; color: #8a8271; }
+  .hold-pill.on { background: #fff0d4; color: #a5761f; }
+  .legend { display: flex; gap: 14px; align-items: center; padding: 5px 12px;
+            font-size: 11px; color: #8c8471; border-bottom: 1px solid #fbf7ef; flex-wrap: wrap; }
+  .legend .lm { display: inline-flex; align-items: center; gap: 4px; }
+  .legend .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .tabs { display: flex; align-items: center; gap: 2px; padding: 0 12px; border-bottom: 1px solid #f2ecdf; flex-wrap: wrap; }
+  .tab { font-size: 11.5px; padding: 7px 10px; color: #a49a85; border-bottom: 2px solid transparent;
+         cursor: pointer; white-space: nowrap; }
+  .tab.on { color: #8a5b13; border-color: #e0a83a; font-weight: 600; }
+  .ind-vals { margin-left: auto; font-size: 11px; color: #8c8471; font-variant-numeric: tabular-nums; }
+  .subplot-bar { display: flex; gap: 14px; align-items: center; padding: 5px 12px;
+                 border-top: 1px solid #f7f1e6; font-size: 11.5px; color: #8c8471; }
+  .subplot-bar label { cursor: pointer; user-select: none; }
+  .dayinfo { padding: 0 12px 8px; font-size: 11.5px; color: #8c8471; min-height: 18px; }
+  .q { display: inline-flex; width: 15px; height: 15px; align-items: center; justify-content: center;
+       border-radius: 50%; border: 0; background: #fff3d6; color: #8a6d3b; font-size: 10px;
+       cursor: pointer; padding: 0; }
+
+  /* 图表 */
+  #mainChart { width: 100%; height: 430px; }
+  #indChart { width: 100%; height: 200px; }
+  #eqChart { width: 100%; height: 200px; }
+
+  /* 右栏 */
+  
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px; }
+  .metric { display: flex; flex-direction: column; justify-content: center;
+            padding: 9px 10px 8px; border-right: 1px solid #f6f1e5; border-bottom: 1px solid #f6f1e5; min-width: 0; }
+  .metric:nth-child(3n) { border-right: 0; }
+  .metric:nth-child(n+4) { border-bottom: 0; }
+  .metric .k { font-size: 10.5px; color: #a49a85; }
+  .metric .v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; white-space: nowrap; }
+  .metric .s { font-size: 10.5px; color: #a49a85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .metrics-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px;
+                  padding: 6px 10px; border-top: 1px solid #f2ecdf; font-size: 10.5px; color: #8c8471; }
+
+  /* 当前状态 */
+  .conds { padding: 6px 12px 4px; }
+  .cond-row { display: flex; gap: 6px; font-size: 11.5px; color: #5c5546; padding: 2px 0; align-items: baseline; }
+  .cond-row i { font-style: normal; font-weight: 700; color: #2e8b57; }
+  .cond-row.no i { color: #c23531; }
+  #stateBox { display: flex; flex-direction: column; gap: 4px; padding: 0 12px 6px; }
+  .state-group { border-top: 1px dashed #f0e9da; padding-top: 4px; }
+  .state-group h4 { margin: 0 0 1px; font-size: 10px; color: #b0a184; font-weight: 600; letter-spacing: .3px; }
+  .state-group details { margin-top: 2px; }
+  .state-group summary.dt, #densityBar summary.dt { cursor: pointer; font-size: 10.5px; color: #b0a184; }
+  .state-row { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; line-height: 1.6; }
+  .state-row .k { color: #777; white-space: nowrap; flex: 0 0 auto; }
+  .state-row .v { color: #333; text-align: right; min-width: 0; }
   .state-row .v.bull { color: #c23531; }
   .state-row .v.bear { color: #2e8b57; }
   .state-row .v.warn { color: #e6a23c; }
-  #mainChart { width: 100%; height: 500px; background: #fff; }
-  #indChart { width: 100%; height: 250px; background: #fff; }
-  .subplot-bar { display: flex; gap: 14px; align-items: center;
-                 padding: 5px 10px; border-top: 1px solid #f2f2f2;
-                 font-size: 12px; color: #666; }
-  .subplot-bar label { cursor: pointer; user-select: none; }
-  .side { display: flex; flex-direction: column; gap: 8px; min-width: 0;
-          position: sticky; top: 8px; max-height: calc(100vh - 16px);
-          overflow-y: auto; padding-right: 2px; }
-  #dayInfo { margin-top: 8px; height: 20px; line-height: 20px;
-             color: #666; font-size: 12.5px; white-space: nowrap;
-             overflow: hidden; text-overflow: ellipsis; }
-  #quality { font-size: 12px; color: #345; }
-  #detail { font-size: 12.5px; max-height: 132px; overflow-y: auto; word-break: break-all; }
+  #densityBar { margin: 0 12px 6px; padding: 5px 8px; border-radius: 5px; font-size: 11.5px; background: #f7f5ef; }
+  #densityBar.density-high { background: #fff0f0; border: 1px solid #f5c6c6; color: #c23531; }
+  #densityBar.density-mid { background: #fff8e6; border: 1px solid #f0e0b0; color: #8a6d3b; }
+  #densityBar.density-low { background: #f5f5f5; border: 1px solid #e5e5e5; color: #888; }
+  #densityBar b { font-weight: 600; }
+  #densityBar .dt { display: block; margin-top: 2px; font-size: 10.5px; color: #8c8471; }
+  #densityBar .dir-b { color: #e6a23c; } #densityBar .dir-s { color: #6c5ce7; } #densityBar .dir-w { color: #aaa; }
+  #quality { padding: 0 12px 8px; font-size: 11px; color: #6b7e8c; }
+  #quality:empty { display: none; }
+  .detail { margin: 0 12px 8px; font-size: 11px; color: #6b6250; max-height: 110px; overflow: auto;
+            border-top: 1px dashed #f0e9da; padding-top: 5px; }
+  .detail:empty { display: none; }
   .cmp-item { display: inline-block; white-space: nowrap; margin-right: 8px; }
-  #trades { max-height: 340px; overflow-y: auto; overflow-x: hidden; }
-  .t-head, .t-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 110px 52px 42px; gap: 3px; padding: 3px 6px; font-size: 12px; }
+
+  /* 交易列表 */
+  #trades { max-height: 330px; overflow-y: auto; }
+  .t-head, .t-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px 58px 92px; gap: 5px;
+                    padding: 4px 12px; font-size: 11.5px; }
+  .t-head { position: sticky; top: 0; background: #faf8f2; color: #a49a85; font-size: 10.5px; z-index: 1; }
   .t-head > span, .t-row > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .t-head { position: sticky; top: 0; background: #f0f0f0; font-weight: 600; z-index: 2; }
-  .t-row { border-top: 1px solid #f5f5f5; cursor: pointer; }
-  .t-row:hover { background: #fdf3e0; }
-  .t-row.active { background: #ffe9b8; }
-  .tag { font-size: 10px; padding: 0 3px; border-radius: 2px; color: #fff; margin-right: 3px; }
+  .t-row { border-top: 1px solid #f7f3ea; cursor: pointer; }
+  .t-row:hover { background: #fdf6e7; }
+  .t-row.active { background: #fff0d4; }
+  .t-row b { font-variant-numeric: tabular-nums; }
+  .tag { font-size: 10px; padding: 0 3px; border-radius: 2px; color: #fff; margin-right: 2px; }
   .tag.t { background: #c23531; } .tag.g { background: #2e8b57; }
-  #eqChart { width: 100%; height: 240px; background: #fff; }
-  #rank { max-height: 420px; overflow-y: auto; }
-  #rank table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-  #rank th { position: sticky; top: 0; background: #f0f0f0; font-weight: 600; cursor: pointer;
-             padding: 4px 8px; white-space: nowrap; text-align: right; z-index: 2; }
-  #rank td { padding: 3px 8px; border-top: 1px solid #f5f5f5; white-space: nowrap; text-align: right; }
+  .card-foot { padding: 6px 12px 8px; border-top: 1px solid #f7f3ea; font-size: 10.5px; color: #b0a184; margin-top: auto; }
+
+  /* 排行榜 */
+  .board { padding: 0; margin-top: 10px; }
+  .board-h { display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+             border-bottom: 1px solid #f2ecdf; font-size: 13px; font-weight: 600; flex-wrap: wrap; }
+  .board-h .dim { font-weight: 400; font-size: 11px; }
+  #rank { max-height: 360px; overflow-y: auto; }
+  #rank table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  #rank th { position: sticky; top: 0; background: #faf8f2; color: #a49a85; font-weight: 500;
+             font-size: 10.5px; cursor: pointer; padding: 5px 10px; white-space: nowrap; text-align: right; z-index: 1; }
+  #rank td { padding: 4px 10px; border-top: 1px solid #f7f3ea; white-space: nowrap; text-align: right;
+             font-variant-numeric: tabular-nums; }
   #rank th:nth-child(1), #rank th:nth-child(2),
   #rank td:nth-child(1), #rank td:nth-child(2) { text-align: left; }
   #rank tbody tr { cursor: pointer; }
-  #rank tbody tr:hover { background: #fdf3e0; }
-  #rank tbody tr.active { background: #ffe9b8; }
-  .tip { color: #888; font-size: 12px; margin-top: 5px; }
-  .pos { color: #c23531; } .neg { color: #2e8b57; }
+  #rank tbody tr:hover { background: #fdf6e7; }
+  #rank tbody tr.active { background: #fff0d4; }
+  .ret-cell { display: flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 150px; }
+  .ret-bar { flex: 1; height: 6px; background: #f4f1e9; border-radius: 3px; overflow: hidden; min-width: 60px; }
+  .ret-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e8b96a, #c23531); }
+  .ret-cell b { min-width: 56px; text-align: right; }
+
+  /* 使用说明（保持旧模板的样式与内容） */
+  .guide { margin-bottom: 10px; background: #fffdf7; border: 1px solid #f0e0b0; border-radius: 8px; }
+  .guide > summary { cursor: pointer; list-style: none; padding: 8px 12px;
+                     font-size: 13px; font-weight: 600; color: #8a6d3b; }
+  .guide > summary::-webkit-details-marker { display: none; }
+  .guide > summary::before { content: '▸'; margin-right: 6px; }
+  .guide[open] > summary::before { content: '▾'; }
+  .guide .g-hint { font-weight: 400; color: #aaa; font-size: 12px; margin-left: 6px; }
+  .g-body { border-top: 1px solid #f0e0b0; padding: 4px 14px 12px; font-size: 12.5px; line-height: 1.7; color: #444; }
+  .g-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+  .g-block { min-width: 0; }
+  .g-block h3 { margin: 10px 0 4px; font-size: 12.5px; color: #8a6d3b; }
+  .g-block ol, .g-block ul { margin: 0; padding-left: 18px; }
+  .g-block li { margin: 3px 0; }
+  .g-block p { margin: 4px 0; }
+  .g-key { color: #c23531; font-weight: 600; }
+  .g-rule { border: 1px solid #f0e0b0; background: #fff; border-radius: 3px; padding: 6px 9px; margin-bottom: 7px; }
+  .g-rule h4 { margin: 0 0 3px; font-size: 12.5px; color: #555; }
+  .g-rule p { margin: 0; }
+  .g-names { margin: 0 0 4px; font-size: 11.5px; color: #999; word-break: break-all; }
+  .g-names span { display: inline-block; background: #f7f3e8; border-radius: 2px;
+                  padding: 0 4px; margin: 0 3px 3px 0; color: #8a6d3b; }
+  .g-steps { margin: 0; padding-left: 20px; }
+  .g-steps > li { margin: 7px 0; }
+  .g-steps > li > b { color: #6b4f1d; }
+  .g-steps .st-do { display: inline-block; margin: 2px 0 0; padding: 1px 7px; border-radius: 2px;
+                    background: #fff; border: 1px solid #f0e0b0; color: #8a6d3b; font-size: 11.5px; }
+  .g-steps .st-do::before { content: '操作 · '; color: #c8a96a; }
+  .term { border-bottom: 1px dashed #c9a25a; color: #7a5a1e; cursor: pointer; }
+  .term:hover { background: #fff3d6; }
+  .dict { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-top: 8px; }
+  .dict-card { background: #fff; border: 1px solid #f0e0b0; border-radius: 3px; padding: 8px 10px 9px; scroll-margin-top: 12px; }
+  .dict-card:target, .dict-card.hl { border-color: #e6b422; box-shadow: 0 0 0 2px #ffe9b8; }
+  .dict-card h4 { margin: 0 0 4px; font-size: 12.5px; color: #6b4f1d; }
+  .dict-card p { margin: 3px 0; }
+  .dict-card figure { margin: 4px 0 6px; }
+  .dict-card svg { display: block; width: 100%; height: auto; }
+  .dict-card figcaption { font-size: 11px; color: #a08a5e; margin-top: 2px; }
+  .dict-card .dict-read { color: #345; }
+  .dict-card .dict-read::before { content: '图上看：'; color: #c8a96a; }
+  .dict-card .dict-warn { color: #a0603a; }
+  .dict-card .dict-warn::before { content: '别误读：'; color: #d59a6a; }
+  .dict-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .dict-tbl td { padding: 3px 4px; border-top: 1px solid #f5efe0; vertical-align: top; }
+  .dict-tbl td:first-child { white-space: nowrap; color: #6b4f1d; font-weight: 600; }
+
+  /* 断点：1240 收成两栏，左栏取消 sticky；1050 右侧两列；900 单列 */
+  @media (max-width: 1240px) {
+    .layout2 { grid-template-columns: 340px minmax(0, 1fr); }
+    #mainChart { height: 380px; }
+  }
+  @media (max-width: 1050px) {
+    .layout2 { grid-template-columns: 1fr; }
+    .sidecol { position: static; max-height: none; overflow: visible; padding-right: 0; }
+    .main { order: 1; }
+    .sidecol { order: 2; }
+  }
+  @media (max-width: 900px) {
+    body { padding: 8px; }
+    .layout2 { grid-template-columns: 1fr; }
+    .rail { display: none; }
+    .rail-close { display: inline-block; }
+    body.rail-open .rail { display: block; position: fixed; top: 8px; left: 8px; right: 8px; bottom: 8px;
+                           z-index: 30; overflow-y: auto; box-shadow: 0 6px 30px rgba(0,0,0,.18); }
+    .m-strategy { display: flex; }
+    .top { flex-wrap: wrap; gap: 6px; padding: 9px 10px; }
+    .brand { flex-wrap: wrap; gap: 3px 6px; }
+    #symTitle .meta { flex-basis: 100%; margin-left: 0; font-size: 10.5px; }
+    .top-right { margin-left: 0; flex-basis: 100%; gap: 5px; }
+    .pill { font-size: 10.5px; padding: 1px 7px; }
+    #mainChart { height: 340px; }
+    #indChart { height: 180px; }
+    #eqChart { height: 180px; }
+    .metrics { grid-template-rows: auto auto auto; }
+    #rank th:nth-child(5), #rank td:nth-child(5) { display: none; }
+    #rank table { font-size: 11px; }
+    #rank th, #rank td { padding: 4px 4px; }
+    .ret-cell { min-width: 0; gap: 4px; }
+    .ret-cell b { min-width: 44px; }
+    .ret-bar { display: none; }
+  }
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div id="symTitle"></div>
-  <span class="spacer"></span>
-  <label>策略：<select id="strategy"></select></label>
-  <span id="summary"></span>
-</div>
-<div class="cards" id="cards"></div>
-<div id="densityBar"></div>
-<div class="main">
-  <div class="charts">
-    <div class="sec">
-      <div class="sec-h">K线与策略信号</div>
-      <div id="mainChart"></div>
-      <div class="subplot-bar">浮窗：
-        <label><input type="checkbox" id="tipMain" checked>主图</label>
-        <label><input type="checkbox" id="tipInd" checked>指标</label>
-        <label><input type="checkbox" id="tipEq">净值</label>
+<div class="app">
+  <header class="top card">
+    <div class="brand" id="symTitle"></div>
+    <div class="top-right">
+      <span class="pill state" id="regimePill"></span>
+      <span class="pill" id="adxPill"></span>
+      <span class="pill" id="diPill"></span>
+      <button type="button" id="helpBtn">? 使用说明</button>
+    </div>
+  </header>
+
+  <details class="guide" id="guide">
+  <summary>怎么读这份报告 · 术语图解 · 各策略的买卖点规则<span class="g-hint">点开 / 收起，顶栏「使用说明」也可以打开</span></summary>
+  <div class="g-body">
+    <div class="g-grid">
+      <div class="g-block">
+        <h3>① 从上到下，先看什么</h3>
+        <ol>
+          <li><b>顶栏</b>：标的、周期、K 线区间，以及最后一根 K 线的市场状态（<span class="term" data-term="adx">ADX</span> / <span class="term" data-term="cohesion">粘合度</span> / 震荡条件 3 项计分）与 ±DI；点「? 使用说明」随时展开这份指引。</li>
+          <li><b>左栏</b>：上方是分组与策略列表——点分组换一组、点列表或上方下拉框直接切；下方依次是策略档案、当前状态、交易列表，切完策略三块一起换。</li>
+          <li><b>主图</b>：橙 ▲ 开仓、紫 ▼ 卖出；同日同价多笔合并成 ▼×n；空心 ◇ 是期末按收盘结清；贴近 x 轴的细条是持仓带（3/3 → 2/3 → 1/3 → 0），「切换系统」下背景条带红=趋势 / 绿=网格 / 灰=现金。</li>
+          <li><b>指标页签</b>：<span class="term" data-term="macd">MACD</span>（DIF / DEA / 柱，<span class="term" data-term="div">顶 / 底背离</span>散点）与 <span class="term" data-term="adx">ADX / ±DI</span>（20、25 虚线阈值）二选一，和主图共用一条时间轴。</li>
+          <li><b>净值曲线</b>：窗口内首日=1，随缩放窗口重算；默认显示「买入持有 + 当前策略」，点图例可叠加其他策略，<span class="term" data-term="dd">对数轴</span>。</li>
+          <li><b>左栏下半</b>：策略档案（收益 / 年化 / 回撤 / 夏普 / 卡尔玛 / 胜率）→ 当前状态（三条件 + 信号源 + 过滤器 + 背离 + 信号密度）→ 交易列表（点行定位三张图并给同期跨策略对比）。桌面端左栏固定高度、内部滚动。</li>
+          <li><b>底部排行榜</b>：点表头换排序，点行直接切策略；综合分 = 五项指标各自排名的均值，<b>越小越好</b>。</li>
+        </ol>
+      </div>
+      <div class="g-block">
+        <h3>② 怎么操作</h3>
+        <ul>
+          <li>拖主图底部滑块或用滚轮缩放；<b>手机</b>上双指缩放、单指拖动图表，排行榜在窄屏会自动精简列。</li>
+          <li>点主图任意一根 K 线 → 下方显示该日是否持仓、成本与浮动盈亏（掩码型策略才有成本）。</li>
+          <li>点左栏交易列表某一行 → 三张图一起定位到这笔交易的区间，并列出<b>同区间所有策略</b>的收益对比。</li>
+          <li>「浮窗」开关控制三张图的数值浮层；关掉仍保留十字准线，适合先看图形再看数字。</li>
+          <li>报告是单文件 HTML，可离线打开；同一份数据在 <code>reports/data/*.json</code>。</li>
+        </ul>
+      </div>
+      <div class="g-block">
+        <h3>③ 买卖点的通用语义（所有策略一致）</h3>
+        <ul>
+          <li><span class="g-key">持仓掩码</span>：策略每天给出「该不该持仓」的判断。空 → 多 = 买点，多 → 空 = 卖点。</li>
+          <li><span class="g-key">无未来函数</span>：T 日<b>收盘</b>判定，T+1 日<b>开盘</b>成交，所以 ▲/▼ 画在信号次日的开盘价上；期末未平仓按最后一天收盘价结清。</li>
+          <li><b>不是「<span class="term" data-term="ma">金叉</span>当天买」</b>：均线 / MACD 判的是多头<b>状态</b>（快线 MA 在慢线 MA 之上、DIF 在 DEA 之上），状态维持期间一直持仓，翻转才换手。</li>
+          <li><span class="g-key">零成本回测</span>：不计手续费、滑点与税费，收益为名义值；背离只作预警 / 仓位触发，不改变买卖点。</li>
+        </ul>
       </div>
     </div>
-    <div class="sec" id="secInd">
-      <div class="sec-h">MACD 与 ADX</div>
-      <div id="indChart"></div>
+    <div class="g-block">
+      <h3>④ 本报告各分组的买点 / 卖点规则</h3>
+      <div id="guideRules"></div>
+      <p class="tip">规则名称随数据生成，与顶栏下拉的分组一一对应；所有数字是历史回测，不构成投资建议。</p>
     </div>
-    <div class="sec">
-      <div class="sec-h">净值曲线</div>
-      <div id="eqChart"></div>
+    <div class="g-block">
+      <h3>⑤ 跟着做：四步把这张图看明白</h3>
+      <ol class="g-steps">
+        <li><b>第 1 步 · 先只看两根线</b>　左栏「双确认」分组里选名字以 +MACD 结尾的那个（如 MA5x20+MACD），主图只留 MA5 与 MA20。快线在慢线上方（<span class="term" data-term="ma">金叉</span>之后）就持仓，翻转才卖出。▲ 画在信号<b>次日开盘价</b>上，所以它比金叉晚一天——这就是 ③ 说的无未来函数。
+          <br><span class="st-do">把十字线停在任意一根 ▲ 上，确认当天 MA5 在 MA20 上方。</span></li>
+        <li><b>第 2 步 · 让第二个指标作证</b>　同一个日期往下看 <span class="term" data-term="macd">MACD</span> 子图：DIF 在 DEA 上方 = 多头状态，柱由绿转红 = 动能由弱转强。两套指标同一天同向，才叫「双确认」；只有一个通过时不持仓。
+          <br><span class="st-do">点主图一根 K 线，对照 MACD 子图同一位置，看柱的颜色与方向。</span></li>
+        <li><b>第 3 步 · 找一次失败信号</b>　沿主图找一段 ▲ 之后很快又 ▼ 的区域，看那几天 <span class="term" data-term="adx">ADX</span> 是否在 20 以下。趋势弱时均线反复穿插，就是假信号；切到「过滤版」里带 ADX&gt;=20 的那个，同一段的 ▲ 会明显变少。
+          <br><span class="st-do">切换分组，记录三件事：笔数、胜率、<span class="term" data-term="dd">最大回撤</span> 各变大还是变小。</span></li>
+        <li><b>第 4 步 · 给收益标价</b>　底部排名表点「最大回撤」表头，看收益最高的策略要承受多深的浮亏；再点「<span class="term" data-term="perf">卡尔玛</span>」。策略好不好不是单看总收益，而是「赚多少 ÷ 中途有多痛」。
+          <br><span class="st-do">点排名表任意一行直接切策略，净值图会自动把它叠加上去。</span></li>
+      </ol>
+    </div>
+    <div class="g-block">
+      <h3>⑥ 指标图解　<span style="font-weight:400;color:#a08a5e;font-size:11.5px">文中带虚线的词可点，直接跳到对应卡片</span></h3>
+      <div class="dict">
+        <div class="dict-card" id="d-ma">
+          <h4>均线：金叉 / 死叉 / 多头排列</h4>
+          <figure>
+            <svg viewBox="0 0 260 104" role="img" aria-label="快线与慢线的两次交叉">
+              <line x1="8" y1="52" x2="252" y2="52" stroke="#f0e6d2" stroke-width="1"/>
+              <path d="M12 86 L48 74 L88 56 L128 40 L168 32 L212 40 L250 56" fill="none" stroke="#e6a23c" stroke-width="1.8"/>
+              <path d="M12 74 L48 68 L88 60 L128 50 L168 44 L212 38 L250 32" fill="none" stroke="#5b7fa6" stroke-width="1.8"/>
+              <circle cx="72" cy="63" r="3" fill="#c23531"/><text x="72" y="79" font-size="9" fill="#c23531" text-anchor="middle">金叉</text>
+              <circle cx="206" cy="39" r="3" fill="#2e8b57"/><text x="206" y="30" font-size="9" fill="#2e8b57" text-anchor="middle">死叉</text>
+            </svg>
+            <figcaption>橙 = 快线（MA5），蓝 = 慢线（MA20）</figcaption>
+          </figure>
+          <p>MA5 是最近 5 天收盘均价，MA20 是 20 天。快线上穿慢线叫<b>金叉</b>，下穿叫<b>死叉</b>。</p>
+          <p>本报告只把它当<b>状态</b>用：MA5 在 MA20 上方的每一天都算多头，所以买点落在金叉之后的第一根，而不是金叉当天；状态持续期间不动手，翻转才换手。三根均线自上而下依次排开叫多头排列。</p>
+          <p class="dict-read">线缠在一起 = 没有趋势；生命线指均线组里第二条（常见 MA10），收盘站上叫「站稳」，跌破叫「破位」，三档策略用它上移止损。</p>
+          <p class="dict-warn">金叉不等于会涨。震荡市里金叉死叉会连续打脸，这也是需要 ADX 过滤的原因。</p>
+        </div>
+        <div class="dict-card" id="d-macd">
+          <h4>MACD：DIF / DEA / 柱</h4>
+          <figure>
+            <svg viewBox="0 0 260 104" role="img" aria-label="MACD 的 DIF、DEA 线与红绿柱">
+              <line x1="8" y1="56" x2="252" y2="56" stroke="#d9d2c2" stroke-width="1" stroke-dasharray="3 3"/>
+              <g>
+                <rect x="22" y="56" width="9" height="13.2" fill="#7fbf9b"/><rect x="37" y="56" width="9" height="22" fill="#7fbf9b"/>
+                <rect x="52" y="56" width="9" height="13.2" fill="#7fbf9b"/><rect x="67" y="51.6" width="9" height="4.4" fill="#e8a3a1"/>
+                <rect x="82" y="40.6" width="9" height="15.4" fill="#e8a3a1"/><rect x="97" y="29.6" width="9" height="26.4" fill="#e8a3a1"/>
+                <rect x="112" y="23" width="9" height="33" fill="#e8a3a1"/><rect x="127" y="27.4" width="9" height="28.6" fill="#e8a3a1"/>
+                <rect x="142" y="38.4" width="9" height="17.6" fill="#e8a3a1"/><rect x="157" y="49.4" width="9" height="6.6" fill="#e8a3a1"/>
+                <rect x="172" y="56" width="9" height="4.4" fill="#7fbf9b"/><rect x="187" y="56" width="9" height="15.4" fill="#7fbf9b"/>
+                <rect x="202" y="56" width="9" height="24.2" fill="#7fbf9b"/><rect x="217" y="56" width="9" height="19.8" fill="#7fbf9b"/>
+                <rect x="232" y="56" width="9" height="8.8" fill="#7fbf9b"/>
+              </g>
+              <path d="M12 66 L52 62 L82 54 L112 42 L142 36 L172 40 L202 50 L252 62" fill="none" stroke="#333" stroke-width="1.6"/>
+              <path d="M12 62 L52 60 L82 56 L112 50 L142 44 L172 42 L202 45 L252 50" fill="none" stroke="#c9a25a" stroke-width="1.6"/>
+              <text x="10" y="52" font-size="8.5" fill="#b9a06a">0 轴</text>
+            </svg>
+            <figcaption>黑 = DIF，金 = DEA，红柱 = 柱&gt;0 / 绿柱 = 柱&lt;0</figcaption>
+          </figure>
+          <p>DIF = 快慢两条 EMA（12 日、26 日）之差；DEA = DIF 的 9 日 EMA；柱 =（DIF − DEA）× 2。</p>
+          <p>DIF 在 DEA 上方 = 多头状态；柱由绿转红（负转正）说明差值在扩大，动能增强。零轴是 DIF 的正负分界：上方是强势区，下方是弱势区。</p>
+          <p class="dict-read">柱连着放大 = 上涨在加速；柱开始缩短 = 上涨在减速，通常先于价格转向。</p>
+          <p class="dict-warn">柱只描述「变化的速度」，不是价格本身。价格还在涨而柱缩短，属于减速，不等于立刻卖出。</p>
+        </div>
+        <div class="dict-card" id="d-div">
+          <h4>顶背离 / 底背离</h4>
+          <figure>
+            <svg viewBox="0 0 260 124" role="img" aria-label="价格创新高而 DIF 高点下移">
+              <line x1="8" y1="64" x2="252" y2="64" stroke="#f0e6d2" stroke-width="1"/>
+              <path d="M12 46 L40 32 L64 16 L88 34 L112 24 L136 8 L162 30 L188 20 L214 40 L248 48" fill="none" stroke="#c23531" stroke-width="1.6"/>
+              <line x1="56" y1="22" x2="144" y2="12" stroke="#c23531" stroke-width="1" stroke-dasharray="3 3"/>
+              <circle cx="64" cy="16" r="2.6" fill="#c23531"/><circle cx="136" cy="8" r="2.6" fill="#c23531"/>
+              <text x="150" y="16" font-size="8.5" fill="#c23531" paint-order="stroke" stroke="#fff" stroke-width="2.5">价格新高</text>
+              <text x="8" y="14" font-size="9" fill="#999">价格</text>
+              <path d="M12 112 L40 104 L64 88 L88 102 L112 94 L136 96 L162 106 L188 100 L214 110 L248 114" fill="none" stroke="#333" stroke-width="1.6"/>
+              <line x1="56" y1="84" x2="144" y2="100" stroke="#2e8b57" stroke-width="1" stroke-dasharray="3 3"/>
+              <circle cx="64" cy="88" r="2.6" fill="#2e8b57"/><circle cx="136" cy="96" r="2.6" fill="#2e8b57"/>
+              <text x="152" y="112" font-size="8.5" fill="#2e8b57" paint-order="stroke" stroke="#fff" stroke-width="2.5">DIF 未新高</text>
+              <text x="8" y="76" font-size="9" fill="#999">DIF</text>
+            </svg>
+            <figcaption>上：价格两个高点抬高；下：DIF 两个高点下移</figcaption>
+          </figure>
+          <p>价格创出新高，但 DIF 的高点比上一次低 → <b>顶背离</b>；价格创新低而 DIF 低点抬高 → <b>底背离</b>。含义是「价格还在走，动能跟不上了」。</p>
+          <p>本报告里背离只作预警与仓位触发（三档策略用顶背离减一档），不改变买卖点。</p>
+          <p class="dict-read">背离点画在 MACD 子图（散点），右侧「背离（预警非开关）」一栏给出最近一次。</p>
+          <p class="dict-warn">背离可以连续出现好几次而价格继续新高，所以它不是卖出信号。</p>
+        </div>
+        <div class="dict-card" id="d-adx">
+          <h4>ADX / +DI / −DI：20 与 25 两条虚线</h4>
+          <figure>
+            <svg viewBox="0 0 260 108" role="img" aria-label="ADX 上穿 20 与 25 阈值">
+              <line x1="8" y1="62.8" x2="252" y2="62.8" stroke="#d9d2c2" stroke-width="1" stroke-dasharray="4 3"/>
+              <line x1="8" y1="54" x2="252" y2="54" stroke="#c9a25a" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="250" y="68" font-size="8.5" fill="#b9a06a" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="2.5">20</text>
+              <text x="250" y="51" font-size="8.5" fill="#c9a25a" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="2.5">25</text>
+              <path d="M12 70 L40 64 L68 58 L96 50 L124 44 L152 50 L180 46 L208 54 L248 58" fill="none" stroke="#c23531" stroke-width="1.4"/>
+              <path d="M12 78 L40 80 L68 82 L96 80 L124 76 L152 70 L180 66 L208 62 L248 58" fill="none" stroke="#2e8b57" stroke-width="1.4"/>
+              <path d="M12 84 L40 80 L68 74 L96 66 L124 56 L152 46 L180 36 L208 30 L248 26" fill="none" stroke="#333" stroke-width="2"/>
+            </svg>
+            <figcaption>黑 = ADX（趋势强度），红 = +DI，绿 = −DI</figcaption>
+          </figure>
+          <p>+DI 高于 −DI = 多头占优。ADX 只衡量「趋势有多强」，不辨方向：低 = 来回震荡，高 = 单边趋势。</p>
+          <p>20 是「有没有趋势」的门槛，25 是「趋势够不够强」的门槛；过滤器与震荡判定用的就是这两个数。</p>
+          <p class="dict-read">ADX 自下而上穿过 20 / 25 才是趋势启动；在高位掉头说明趋势在减弱。</p>
+          <p class="dict-warn">ADX 高不代表涨，下跌趋势里 ADX 同样可以很高。</p>
+        </div>
+        <div class="dict-card" id="d-cohesion">
+          <h4>均线粘合度 / 震荡三条件 / Donchian 区间</h4>
+          <figure>
+            <svg viewBox="0 0 260 96" role="img" aria-label="三条均线先粘合后发散">
+              <line x1="120" y1="10" x2="120" y2="80" stroke="#e5dcc6" stroke-width="1" stroke-dasharray="3 3"/>
+              <path d="M12 32 C 60 40 92 50 120 52 C 160 55 200 66 248 76" fill="none" stroke="#e6a23c" stroke-width="1.6"/>
+              <path d="M12 56 C 60 55 92 53 120 52 C 160 50 200 40 248 28" fill="none" stroke="#5b7fa6" stroke-width="1.6"/>
+              <path d="M12 74 C 60 66 92 56 120 52 C 160 47 200 32 248 16" fill="none" stroke="#2e8b57" stroke-width="1.6"/>
+              <text x="120" y="92" font-size="9" fill="#8a6d3b" text-anchor="middle">粘合 &lt; 3%</text>
+              <text x="196" y="90" font-size="9" fill="#2e8b57">发散</text>
+            </svg>
+            <figcaption>三条均线挤在一起 = 方向不明，随后必选一边</figcaption>
+          </figure>
+          <p>粘合度 =（最长均线 − 最短均线）/ 均线均值；小于 3% 说明几条均线挤在一起，方向不明、随时变盘。</p>
+          <p>「切换系统」判震荡要三条同时成立：ADX &lt; 25 且近 5 根未上行、粘合度 &lt; 3%、收盘价仍在 Donchian(20) 区间内。</p>
+          <p>Donchian(20) = 过去 20 天（不含当天）的最高价到最低价；价格跑出区间就是突破，不再算震荡。</p>
+          <p class="dict-read">主图背景变绿（网格模式）= 三条同时成立；红 = 趋势，灰 = 空仓。</p>
+          <p class="dict-warn">粘合之后向上、向下突破都可能，粘合本身没有方向。</p>
+        </div>
+        <div class="dict-card" id="d-dd">
+          <h4>回撤 / 净值对数轴</h4>
+          <figure>
+            <svg viewBox="0 0 260 110" role="img" aria-label="净值新高后回落形成回撤">
+              <path d="M12 92 L44 82 L76 70 L104 58 L124 44 L150 68 L172 60 L200 40 L228 28 L250 18" fill="none" stroke="#c23531" stroke-width="1.8"/>
+              <path d="M124 44 L150 68 L150 44 Z" fill="#c23531" opacity=".14"/>
+              <line x1="124" y1="44" x2="150" y2="44" stroke="#c23531" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="150" y1="44" x2="150" y2="68" stroke="#c23531" stroke-width="1"/>
+              <text x="155" y="57" font-size="9" fill="#c23531" paint-order="stroke" stroke="#fff" stroke-width="2.5">回撤</text>
+              <text x="124" y="38" font-size="8.5" fill="#999" text-anchor="middle">峰值</text>
+              <text x="150" y="82" font-size="8.5" fill="#999" text-anchor="middle">谷底</text>
+            </svg>
+            <figcaption>从历史最高净值跌下来的百分比，最深的那次就是最大回撤</figcaption>
+          </figure>
+          <p>回撤回答的是「最难受的时候浮亏多少」。净值曲线用<b>对数轴</b>：同样的百分比涨跌在图上占同样高度，1 倍到 2 倍和 10 倍到 20 倍看起来一样宽，方便跨策略比较。</p>
+          <p class="dict-read">曲线越平、回撤越浅，持有体验越好；两条曲线终点相同但路径不同，说明承担的风险不同。</p>
+          <p class="dict-warn">对数轴上的「先陡后缓」是正常的复利形态，不是收益变差。</p>
+        </div>
+        <div class="dict-card" id="d-perf">
+          <h4>绩效四件套：胜率 / 年化 / 夏普 / 卡尔玛</h4>
+          <table class="dict-tbl">
+            <tr><td>胜率</td><td>赚钱的交易占比。高胜率不等于赚钱：可能小赚很多次、大亏一次。</td></tr>
+            <tr><td>年化</td><td>把总收益折算成每年的复合增速，便于跨区间比较。</td></tr>
+            <tr><td>夏普</td><td>每单位波动的超额收益 =（年化收益 − 无风险利率）/ 波动率；越高越「稳着赚」。</td></tr>
+            <tr><td>卡尔玛</td><td>年化收益 / 最大回撤，衡量为了这份收益要挨多深的坑。</td></tr>
+          </table>
+          <p class="dict-read">先看回撤与卡尔玛，再看收益；夏普很高但交易笔数只有个位数的策略，结论不可靠。</p>
+          <p class="dict-warn">全部为名义收益，不计手续费、滑点与税费，实盘会打折。</p>
+        </div>
+        <div class="dict-card" id="d-grid">
+          <h4>斐波那契网格（切换系统的绿条带）</h4>
+          <figure>
+            <svg viewBox="0 0 260 110" role="img" aria-label="价格在区间内上下往返，分档高抛低吸">
+              <rect x="8" y="22" width="244" height="66" fill="#f7f3e8"/>
+              <line x1="8" y1="22" x2="252" y2="22" stroke="#c9a25a" stroke-width="1" stroke-dasharray="4 3"/>
+              <line x1="8" y1="88" x2="252" y2="88" stroke="#c9a25a" stroke-width="1" stroke-dasharray="4 3"/>
+              <line x1="8" y1="47" x2="252" y2="47" stroke="#e5dcc6" stroke-width="1" stroke-dasharray="2 4"/>
+              <line x1="8" y1="63" x2="252" y2="63" stroke="#e5dcc6" stroke-width="1" stroke-dasharray="2 4"/>
+              <path d="M12 30 L36 44 L60 78 L84 46 L108 70 L132 34 L156 60 L180 30 L204 72 L228 44 L248 52" fill="none" stroke="#2e8b57" stroke-width="1.6"/>
+              <text x="250" y="14" font-size="8.5" fill="#b9a06a" text-anchor="end" paint-order="stroke" stroke="#f7f3e8" stroke-width="2.5">上轨（卖档）</text>
+              <text x="250" y="102" font-size="8.5" fill="#b9a06a" text-anchor="end" paint-order="stroke" stroke="#f7f3e8" stroke-width="2.5">下轨（买档）</text>
+            </svg>
+            <figcaption>区间成立时，跌一档买一份、涨一档卖一份</figcaption>
+          </figure>
+          <p>震荡区间里把价格分成若干档，跌一档买一份、涨一档卖一份，赚区间内的来回；「1/8 资金一档」表示最多动用八份资金。</p>
+          <p>本报告按斐波那契比例切档，卖出后以新成交价为基准重设档位；连续 3 次同向触发就自保停手。</p>
+          <p class="dict-read">交易列表里绿色「网格」行是单轮往返；连续绿条带 = 这段时间被判定为震荡。</p>
+          <p class="dict-warn">网格最怕单边下跌一路加仓，所以它只在趋势层之外、且震荡三条件全过时启用。</p>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="side">
-    <div class="sec">
-      <div class="sec-h">当前状态</div>
-      <div class="sec-b"><div id="stateBox"></div></div>
+</details>
+
+  <div class="layout2">
+    <div class="sidecol">
+    <aside class="rail card" id="rail">
+      <div class="rail-h"><span>策略</span><span class="dim" id="railCount"></span><button type="button" class="rail-close" id="railClose" aria-label="关闭">✕</button></div>
+      <select id="strategySel" class="search" aria-label="选择策略"></select>
+      <div class="rail-label">切换分组</div>
+      <div class="chips" id="railChips"></div>
+      <div class="list" id="railList"></div>
+      <div class="rail-foot">点分组列出该组策略；点策略即切换，主图、指标、净值、交易一起换。</div>
+    </aside>
+
+    <div class="panel-blocks">
+      <section class="card">
+        <div class="card-h"><span class="t">策略档案</span><span class="sub" id="metricsName"></span></div>
+        <div class="pname" id="panelName"></div>
+        <div class="metrics" id="metrics"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t">当前状态</span><span class="pill state" id="regimeChip"></span></div>
+        <div class="conds" id="conds"></div>
+        <div id="stateBox"></div>
+        <div id="densityBar"></div>
+        <div id="quality"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t">交易列表</span><span class="dim" id="tradeCount"></span></div>
+        <div id="trades"></div>
+        <div class="detail" id="detail"></div>
+        <div class="card-foot">点行定位三张图，并给出同区间跨策略收益</div>
+      </section>
     </div>
-    <div class="sec" id="secQuality">
-      <div class="sec-h">信号质量</div>
-      <div class="sec-b"><div id="quality"></div></div>
     </div>
-    <div class="sec">
-      <div class="sec-h">持仓与同期对比</div>
-      <div class="sec-b"><div id="detail"></div></div>
-    </div>
-    <div class="sec">
-      <div class="sec-h">交易列表</div>
-      <div id="trades"></div>
-    </div>
+
+    <main class="main">
+      <button type="button" class="m-strategy card" id="mStrategy"></button>
+
+      <section class="card">
+        <div class="card-h">
+          <b class="t" id="stratName"></b><span class="sub" id="stratSub"></span>
+          <div class="h-right"><span class="hold-pill" id="posPill"></span><span id="stratMeta"></span></div>
+        </div>
+        <div class="legend">
+          <span class="lm"><i class="dot" style="background:#e6a23c"></i>开仓</span>
+          <span class="lm"><i class="dot" style="background:#6c5ce7"></i>卖出</span>
+          <span class="lm"><i class="dot" style="background:#fff;border:1px solid #8a8a8a"></i>期末结清</span>
+          <span class="lm"><i class="dot" style="background:#e6a23c;height:4px;width:14px;border-radius:1px"></i>持仓带</span>
+          <button type="button" class="q" data-term="ma" title="买卖点与持仓带怎么读">?</button>
+        </div>
+        <div id="mainChart"></div>
+        <div class="subplot-bar">浮窗：
+          <label><input type="checkbox" id="tipMain" checked>主图</label>
+          <label><input type="checkbox" id="tipInd" checked>指标</label>
+          <label><input type="checkbox" id="tipEq">净值</label>
+          <span class="dim" style="margin-left:auto">点 K 线看当日持仓成本</span>
+        </div>
+        <div class="dayinfo" id="dayInfo">点击 K 线任意一天可查看该日持仓与浮盈</div>
+      </section>
+
+      <section class="card" id="secInd">
+        <div class="tabs">
+          <span class="tab on" data-ind="macd">MACD</span>
+          <span class="tab" data-ind="adx">ADX / DI</span>
+          <button type="button" class="q" data-term="macd" title="指标怎么读">?</button>
+          <span class="ind-vals" id="indVals"></span>
+        </div>
+        <div id="indChart"></div>
+      </section>
+
+      <section class="card">
+        <div class="tabs">
+          <span class="tab on" style="border:0">净值曲线</span>
+          <span class="ind-vals" id="eqVals"></span>
+          <span class="ind-vals" style="margin-left:auto">对数轴 · 点图例叠加其他策略</span>
+        </div>
+        <div id="eqChart"></div>
+      </section>
+    </main>
   </div>
+
+  <section class="card board">
+    <div class="board-h">策略排名 <span class="dim">综合分 = 五项指标排名均值，越小越好 · 点表头排序、点行切换</span></div>
+    <div id="rank"></div>
+  </section>
+
+  <p class="tip">▲ 开仓 / ▼ 卖出 = 信号次日的开盘执行价；持仓带按剩余仓位着色；期末未平仓按最后收盘结算并画空心点。所有数字为历史回测，不构成投资建议。</p>
 </div>
-<div id="dayInfo">点击K线任意一天可查看该日持仓与浮盈</div>
-<div class="sec">
-  <div class="sec-h">策略排名（点表头排序，点行切换策略）</div>
-  <div id="rank"></div>
-</div>
-<p class="tip">▲ 买入 = 转多的次日开盘执行价；▼ 卖出 = 转空的次日开盘（与回测同语义）。点击列表定位 K 线区间并显示同期跨策略对比；切换系统选中时主图背景为模式条带（红=趋势/绿=网格/灰=现金）；底部净值图与主图联动。</p>
 <script>__ECHARTS__</script>
 <script>
 const RAW = __DATA__;
+const NARROW = window.innerWidth < 900;
+const GL = NARROW ? 44 : 56, GR = NARROW ? 8 : 16;
+const cats = RAW.categories;
+const N = cats.length;
+const zoomStart = Math.max(0, 100 * (1 - 250 / N));
+const catAxis = { type: 'category', data: cats, axisLabel: { formatter: v => v.slice(2), fontSize: 10 } };
+const dateIdx = {};
+cats.forEach((d, i) => { dateIdx[d] = i; });
+const pct = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+const cls = v => v >= 0 ? 'pos' : 'neg';
+const md = d => d.slice(5);
+const f2 = v => v == null ? '--' : v.toFixed(2);
+const groupOf = n => (RAW.groups.find(g => g.names.includes(n)) || {}).label || '';
 
 const mainChart = echarts.init(document.getElementById('mainChart'));
 const eqChart = echarts.init(document.getElementById('eqChart'));
@@ -154,200 +602,369 @@ if (!indChart) {
   if (si) si.style.display = 'none';
   document.getElementById('tipInd').parentElement.style.display = 'none';
 }
-echarts.connect([mainChart, eqChart, indChart].filter(Boolean));
-const N = RAW.categories.length;
-const zoomStart = Math.max(0, 100 * (1 - 250 / N));
-const cat = { type: 'category', data: RAW.categories, axisLabel: { formatter: v => v.slice(2) } };
 
-// 证券标题栏：代码 + 名称 + 周期 + 数据区间
+const charts = [mainChart, eqChart, indChart].filter(Boolean);
+echarts.connect(charts);
+// 三图共用一条时间轴：connect 只转发程序化 dataZoom，滑块拖拽不会带给子图，这里显式广播
+let applyingZoom = false;
+charts.forEach(c => c.on('dataZoom', () => {
+  if (applyingZoom) return;
+  const dz = (c.getOption().dataZoom || [])[0];
+  if (!dz || dz.start == null) return;
+  applyingZoom = true;
+  try {
+    charts.forEach(o => {
+      if (o !== c) o.dispatchAction({ type: 'dataZoom', start: dz.start, end: dz.end });
+    });
+  } finally {
+    setTimeout(() => { applyingZoom = false; }, 0);
+  }
+}));
+
+// 顶栏：标的 + 市场状态
 document.getElementById('symTitle').innerHTML =
   '<span class="code">' + RAW.symbolLabel + '</span> 策略回测报告'
   + '<span class="meta">' + (RAW.periodName || RAW.period) + '　' + (RAW.span || '')
   + '　' + RAW.categories.length + ' 根K线</span>';
 
-// 顶部状态卡
-document.getElementById('cards').innerHTML =
-  RAW.cards.map(c => '<div class="card">' + c + '</div>').join('');
+const st = RAW.state;
+const regime = st ? (st.env || []).find(e => e.k === 'regime') : null;
+const regimeMatch = /^(.*?)（(\d)\/3）/.exec((regime && regime.v) || '');
+const regimeText = (regimeMatch ? regimeMatch[1] : '—') + ' ' + (regimeMatch ? regimeMatch[2] : '0') + '/3';
+document.getElementById('regimePill').textContent = regimeText;
+document.getElementById('regimeChip').textContent = regimeText;
+const adxArr = RAW.ind && RAW.ind.adx;
+if (adxArr) {
+  document.getElementById('adxPill').textContent = 'ADX ' + adxArr[N - 1].toFixed(1);
+  if (RAW.ind.pdi && RAW.ind.mdi) {
+    document.getElementById('diPill').textContent =
+      '+DI ' + RAW.ind.pdi[N - 1].toFixed(1) + ' / −DI ' + RAW.ind.mdi[N - 1].toFixed(1);
+  } else {
+    document.getElementById('diPill').style.display = 'none';
+  }
+} else {
+  document.getElementById('adxPill').style.display = 'none';
+  document.getElementById('diPill').style.display = 'none';
+}
 
-// 当前状态面板：与 analyze.py 的「当前状态」段同源（collect_current_state）
-(function() {
-  const st = RAW.state;
+// 当前状态：三条件判定 + 信号/过滤器/环境/背离
+(function () {
+  const cardText = (RAW.cards || []).join(' ');
+  const cohM = /粘合=([\d.]+)%/.exec(cardText);
+  const rangeRow = (st && st.env || []).find(e => e.k === '区间位置');
+  const rangeM = /区间\[([\d.]+),\s*([\d.]+)\]/.exec(((rangeRow && rangeRow.v) || '') + ' ' + ((rangeRow && rangeRow.extra) || ''));
+  const close = st && st.close;
+  const adxOk = adxArr && adxArr[N - 1] < 25 && !(adxArr[N - 1] > adxArr[Math.max(0, N - 6)]);
+  const maOk = !!cohM && parseFloat(cohM[1]) < 3;
+  const rangeOk = !!rangeM && close != null && close >= +rangeM[1] && close <= +rangeM[2];
+  const row = (ok, txt) => '<div class="cond-row' + (ok ? '' : ' no') + '"><i>' + (ok ? '✓' : '✕') + '</i>' + txt + '</div>';
+  const rows = [];
+  if (adxArr) rows.push(row(adxOk, 'ADX ' + adxArr[N - 1].toFixed(1) + ' &lt; 25，近 5 根未上行'));
+  if (cohM) rows.push(row(maOk, '均线粘合 ' + cohM[1] + '% &lt; 3%'));
+  if (rangeM) rows.push(row(rangeOk, '收盘 ' + close + ' 在区间 [' + rangeM[1] + ', ' + rangeM[2] + ']'));
+  document.getElementById('conds').innerHTML = rows.join('');
+
   if (!st) return;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const row = r => '<div class="state-row"><span class="k">' + esc(r.k) + '</span>'
+  const srow = r => '<div class="state-row"><span class="k">' + esc(r.k) + '</span>'
     + '<span class="v' + (r.tone ? ' ' + r.tone : '') + '">' + esc(r.v) + '</span></div>';
   const group = (title, list) => list && list.length
-    ? '<div class="state-group"><h4>' + title + '</h4>' + list.map(row).join('') + '</div>'
-    : '';
+    ? '<div class="state-group"><h4>' + title + '</h4>' + list.map(srow).join('') + '</div>' : '';
+  const pass = (st.filters || []).filter(f => !String(f.v).startsWith('不通过')).length;
+  const divLine = (st.divs || []).map(d => d.k + ' ' + d.v).join('　');
   document.getElementById('stateBox').innerHTML =
       group('信号源', st.signals)
-    + group('组合信号（入场条件）', st.combos)
-    + group('过滤器准入', st.filters)
-    + group('环境与仓位', st.env)
-    + group('背离（预警非开关）', st.divs);
+    + (st.filters && st.filters.length
+        ? '<div class="state-group"><h4>过滤器</h4>'
+          + '<div class="state-row"><span class="k">通过</span><span class="v">'
+          + pass + '/' + st.filters.length + '</span></div>'
+          + '<details><summary class="dt">逐项明细</summary>' + st.filters.map(srow).join('') + '</details></div>'
+        : '')
+    + (divLine ? '<div class="state-group"><h4>背离（预警）</h4>'
+        + '<div class="state-row"><span class="k">最近</span><span class="v warn">' + divLine + '</span></div></div>' : '');
 })();
 
-// 信号密度状态条
-(function() {
+// 信号密度
+(function () {
   const d = RAW.density;
   const bar = document.getElementById('densityBar');
-  const cls = d.buys + d.sells >= 5 ? 'density-high' : d.buys + d.sells >= 3 ? 'density-mid' : 'density-low';
-  let html = `信号密度（最近${d.nDays}天）：买入 <b>${d.buys}</b> / 卖出 <b>${d.sells}</b> / 预警 ${d.warns} → <b>${d.rating}</b>`;
-  if (d.triggers.length) {
-    const dirs = {'买入': 'dir-b', '卖出': 'dir-s', '预警': 'dir-w'};
-    html += '<br>' + d.triggers.slice(0, 12).map(t =>
-      `<span class="dt">${t.date} <span class="${dirs[t.dir]}">${t.dir}</span> ${t.name}</span>`).join('');
-    if (d.triggers.length > 12) html += `<span class="dt">…共 ${d.triggers.length} 条</span>`;
+  if (!d) { bar.style.display = 'none'; return; }
+  const total = d.buys + d.sells;
+  bar.className = total >= 5 ? 'density-high' : total >= 3 ? 'density-mid' : 'density-low';
+  let html = '信号密度（' + d.nDays + ' 天）买 <b>' + d.buys + '</b> / 卖 <b>' + d.sells
+    + '</b> / 预警 ' + d.warns + ' · <b>' + d.rating + '</b>';
+  if (d.triggers && d.triggers.length) {
+    const dirs = { '买入': 'dir-b', '卖出': 'dir-s', '预警': 'dir-w' };
+    html += '<details><summary class="dt">最近触发 ' + Math.min(d.triggers.length, 12) + ' 条</summary>'
+      + d.triggers.slice(0, 12).map(t =>
+        '<span class="dt">' + t.date + ' <span class="' + dirs[t.dir] + '">' + t.dir + '</span> ' + t.name + '</span>').join('')
+      + (d.triggers.length > 12 ? '<span class="dt">…共 ' + d.triggers.length + ' 条</span>' : '')
+      + '</details>';
   }
-  bar.className = cls;
   bar.innerHTML = html;
 })();
 
+// 主图悬浮：价格/均线之外，展开当日触发的信号名与方向
+const densByDate = {};
+((RAW.density && RAW.density.triggers) || []).forEach(t => {
+  (densByDate[t.date] = densByDate[t.date] || []).push(t);
+});
+// 密度只统计最近 nDays 天，窗口外没采集，不显示“无触发”
+const densWindow = {};
+(function () {
+  const d = RAW.density;
+  if (!d) return;
+  const end = new Date(cats[N - 1] + 'T00:00:00Z').getTime();
+  const start = end - d.nDays * 864e5;
+  cats.forEach(c => {
+    if (new Date(c + 'T00:00:00Z').getTime() >= start) densWindow[c] = 1;
+  });
+})();
+const f3 = v => (v == null || isNaN(v)) ? '--' : (+v).toFixed(3);
+const tipEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const tipDot = c => '<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'
+  + c + ';margin-right:5px;vertical-align:1px"></i>';
+const tipRow = (k, v) => '<div style="display:flex;justify-content:space-between;gap:20px;line-height:18px">'
+  + '<span>' + k + '</span><b style="font-weight:600">' + v + '</b></div>';
+const DIR_STYLE = { '买入': '#e6a23c', '卖出': '#6c5ce7', '预警': '#8a8a8a' };
+
+function mainTipFormatter(params) {
+  if (!params || !params.length) return '';
+  const date = params[0].axisValue;
+  const at = {};
+  params.forEach(p => { at[p.seriesName] = p; });
+  let html = '<div style="font-weight:600;margin-bottom:3px">' + date + '</div>';
+
+  const k = at['K线'];
+  const raw = k && RAW.kline[k.dataIndex];
+  if (raw) {
+    const o = raw[0], c = raw[1], lo = raw[2], hi = raw[3];
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;line-height:18px">'
+      + '<span>' + tipDot('#888') + '开 <b>' + f3(o) + '</b></span>'
+      + '<span>' + tipDot(c >= o ? '#ef232a' : '#14b143') + '收 <b>' + f3(c) + '</b></span>'
+      + '<span>' + tipDot('#888') + '低 <b>' + f3(lo) + '</b></span>'
+      + '<span>' + tipDot('#888') + '高 <b>' + f3(hi) + '</b></span></div>';
+  }
+  ['MA5', 'MA10', 'MA20'].forEach(n => {
+    const p = at[n];
+    if (p && p.value != null) html += tipRow(tipDot(p.color || '#999') + n, f3(p.value));
+  });
+  [['开仓', '#e6a23c'], ['卖出', '#6c5ce7'], ['期末结清', '#8a8a8a']].forEach(([n, c]) => {
+    const p = at[n];
+    if (!p) return;
+    const cnt = p.data && p.data.n > 1 ? ' ×' + p.data.n : '';
+    html += tipRow(tipDot(c) + n + cnt, f3(p.value && p.value[1]));
+  });
+
+  const list = densByDate[date];
+  if (list && list.length) {
+    html += '<div style="border-top:1px dashed #ddd;margin:5px 0 3px"></div>'
+      + '<div style="margin-bottom:2px">信号密度 <b>' + list.length + '</b> 条'
+      + '<span style="color:#999;font-weight:400">（近 ' + RAW.density.nDays + ' 天）</span></div>';
+    list.forEach(t => {
+      const c = DIR_STYLE[t.dir] || '#666';
+      html += '<div style="line-height:17px">' + tipDot(c)
+        + '<span style="color:' + c + '">' + t.dir + '</span>　' + tipEsc(t.name) + '</div>';
+    });
+  } else if (densWindow[date]) {
+    html += '<div style="border-top:1px dashed #ddd;margin:5px 0 3px"></div>'
+      + '<div>信号密度 <span style="color:#999">当日无触发</span></div>';
+  }
+  return html;
+}
+
+// 主图：K线 + 均线 + 持仓带 + 买卖点 + 密度 pin
+function bandRender(params, api) {
+  const a = api.coord([api.value(0), 0]);
+  const b = api.coord([api.value(1), 0]);
+  if (!a || !b) return;
+  const h = 5;
+  const color = api.value(3) || '#e6a23c';
+  return {
+    type: 'rect',
+    shape: { x: a[0], y: a[1] - h - 1, width: Math.max(1, b[0] - a[0]), height: h },
+    style: { fill: color, opacity: api.value(2) === 3 ? .9 : api.value(2) === 2 ? .6 : .35 },
+  };
+}
+
 mainChart.setOption({
   animation: false,
-  tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
-  legend: { top: 4, data: ['K线', 'MA5', 'MA10', 'MA20'] },
-  grid: { left: 60, right: 16, top: 34, bottom: 52 },
-  xAxis: cat,
+  tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, formatter: mainTipFormatter },
+  legend: { top: 0, right: 8, itemWidth: 10, itemHeight: 8, textStyle: { fontSize: 10 }, data: ['K线', 'MA5', 'MA10', 'MA20'] },
+  grid: { left: GL, right: GR, top: 26, bottom: 56 },
+  xAxis: catAxis,
   yAxis: [
-    { scale: true, splitArea: { show: true } },
-    // 隐藏辅助轴（0~1）：把信号密度标记钉在 x 轴附近，不随价格波动
+    { scale: true },
     { min: 0, max: 1, show: false },
   ],
   dataZoom: [
     { type: 'inside', start: zoomStart, end: 100 },
-    { type: 'slider', start: zoomStart, end: 100, height: 18, bottom: 10 },
+    { type: 'slider', start: zoomStart, end: 100, height: 16, bottom: 8 },
   ],
   series: [
-    { name: 'K线', type: 'candlestick', data: RAW.kline, markArea: { silent: true, data: [] },
+    { id: 'kline', name: 'K线', type: 'candlestick', data: RAW.kline, markArea: { silent: true, data: [] },
       itemStyle: { color: '#ef232a', color0: '#14b143', borderColor: '#ef232a', borderColor0: '#14b143' } },
     { name: 'MA5', type: 'line', data: RAW.ma5, showSymbol: false, lineStyle: { width: 1, opacity: .8 } },
     { name: 'MA10', type: 'line', data: RAW.ma10, showSymbol: false, lineStyle: { width: 1, opacity: .8 } },
     { name: 'MA20', type: 'line', data: RAW.ma20, showSymbol: false, lineStyle: { width: 1.2, opacity: .9 } },
-    { id: 'buy', name: '买入', type: 'scatter', data: [], symbol: 'triangle', symbolSize: 12, z: 5,
-      itemStyle: { color: '#e6a23c', borderColor: '#fff', borderWidth: .5 },
-      label: { show: true, formatter: 'B', position: 'bottom', color: '#e6a23c', fontWeight: 'bold', fontSize: 12 } },
-    { id: 'sell', name: '卖出', type: 'scatter', data: [], symbol: 'triangle', symbolRotate: 180, symbolSize: 12, z: 5,
-      itemStyle: { color: '#6c5ce7', borderColor: '#fff', borderWidth: .5 },
-      label: { show: true, formatter: 'S', position: 'top', color: '#6c5ce7', fontWeight: 'bold', fontSize: 12 } },
-    { id: 'fbuy', type: 'scatter', data: [], symbol: 'triangle', symbolSize: 20, z: 6,
-      itemStyle: { color: '#ff8c00', borderColor: '#333', borderWidth: 1 } },
-    { id: 'fsell', type: 'scatter', data: [], symbol: 'triangle', symbolRotate: 180, symbolSize: 20, z: 6,
-      itemStyle: { color: '#4834d4', borderColor: '#333', borderWidth: 1 } },
-    // 密度标记：不显示数字，用颜色深浅表达触发次数（越红越密集），明细靠 hover
+    { id: 'band', type: 'custom', yAxisIndex: 1, silent: true, z: 2, data: [], renderItem: bandRender,
+      tooltip: { show: false } },
+    { id: 'buy', name: '开仓', type: 'scatter', data: [], symbol: 'triangle', symbolSize: 12, z: 6,
+      itemStyle: { color: '#e6a23c', borderColor: '#fff', borderWidth: 1 } },
+    { id: 'sell', name: '卖出', type: 'scatter', data: [], symbol: 'triangle', symbolRotate: 180, symbolSize: 12, z: 6,
+      itemStyle: { color: '#6c5ce7', borderColor: '#fff', borderWidth: 1 },
+      label: { show: true, position: 'right', fontSize: 10, fontWeight: 600, color: '#6c5ce7',
+               backgroundColor: '#fff', borderColor: '#6c5ce7', borderWidth: 1, borderRadius: 3, padding: [1, 3],
+               formatter: p => (p.data && p.data.n > 1) ? '×' + p.data.n : '' } },
+    { id: 'settle', name: '期末结清', type: 'scatter', data: [], symbol: 'diamond', symbolSize: 11, z: 6,
+      itemStyle: { color: '#fff', borderColor: '#8a8a8a', borderWidth: 1.4 },
+      label: { show: true, position: 'right', fontSize: 10, color: '#8a8a8a', formatter: '结清' } },
     { id: 'density', name: '信号密度', type: 'scatter', data: [], yAxisIndex: 1,
-      symbol: 'pin', symbolSize: 16, z: 7,
-      itemStyle: { borderColor: '#c23531', borderWidth: 1 },
-      tooltip: { formatter: p => p.data.name + '　' + (p.data.count || 0) + ' 次触发' } },
+      symbol: 'pin', symbolSize: 14, z: 5,
+      itemStyle: { borderColor: '#c23531', borderWidth: 1 } },
   ],
 });
 
-// 信号密度标记：最近 N 天有触发的日期在主图打标记
-(function() {
+// 密度 pin 钉在 x 轴附近（不随价格）
+(function () {
   const d = RAW.density;
-  if (!d.triggers.length) return;
-  // 按日期聚合：同一天多个触发合并，标记数量
+  if (!d || !d.triggers || !d.triggers.length) return;
   const byDate = {};
   d.triggers.forEach(t => { byDate[t.date] = (byDate[t.date] || 0) + 1; });
-  const cats = RAW.categories;
-  // y 取辅助轴的固定低位：标记钉在 x 轴附近，不随当日价格波动
-  // 颜色分档表达密集度：1 次浅橙 / 2~3 次橙红 / 4 次以上深红
-  const tone = c => c >= 4 ? 'rgba(193,35,49,.85)'
-                 : c >= 2 ? 'rgba(230,90,60,.8)'
-                 : 'rgba(240,175,85,.75)';
+  const tone = c => c >= 4 ? 'rgba(193,35,49,.85)' : c >= 2 ? 'rgba(230,90,60,.8)' : 'rgba(240,175,85,.75)';
   const data = Object.entries(byDate).map(([date, count]) => {
     const idx = cats.indexOf(date);
     if (idx < 0) return null;
-    return {
-      value: [idx, 0.02], name: date, count,
-      itemStyle: { color: tone(count), borderColor: count >= 2 ? '#c23531' : '#e6a23c', borderWidth: 1 },
-    };
+    return { value: [idx, 0.05], name: date, count,
+      itemStyle: { color: tone(count), borderColor: count >= 2 ? '#c23531' : '#e6a23c', borderWidth: 1 } };
   }).filter(Boolean);
   if (data.length) mainChart.setOption({ series: [{ id: 'density', data }] });
 })();
 
+// 净值图
 const eqNames = Object.keys(RAW.strategies).concat(['买入持有']);
-// 净值曲线图例：25 条线全开会糊成一团，默认只显示「买入持有」+ 当前策略，
-// 其余由用户点图例自行开启；切换策略只追加，不重置已勾选的项
 const eqSel = {};
 eqNames.forEach(n => { eqSel[n] = false; });
 eqSel['买入持有'] = true;
 eqChart.setOption({
   animation: false,
   tooltip: { trigger: 'axis', showContent: false },
-  legend: { top: 2, type: 'scroll', show: true, selected: eqSel },
-  grid: { left: 60, right: 16, top: 30, bottom: 24 },
-  xAxis: cat,
-  yAxis: { type: 'log', scale: true, axisLabel: { formatter: v => v.toFixed(2) } },
+  legend: { top: 2, type: 'scroll', show: true, selected: eqSel, textStyle: { fontSize: 10 }, itemWidth: 12, itemHeight: 8 },
+  grid: { left: GL, right: GR, top: 30, bottom: 24 },
+  xAxis: catAxis,
+  yAxis: { type: 'log', scale: true, min: 'dataMin', max: 'dataMax', axisLabel: { formatter: v => v.toFixed(2), fontSize: 10 } },
   dataZoom: [{ type: 'inside', start: zoomStart, end: 100, zoomOnMouseWheel: 'shift' }],
   series: eqNames.map(n => ({
     name: n, type: 'line', showSymbol: false,
-    lineStyle: { width: n.includes('双确认') || n === '买入持有' ? 1.8 : 1, opacity: .85 },
+    lineStyle: { width: n === '买入持有' ? 1.8 : 1, opacity: .85 },
     data: n === '买入持有' ? RAW.holdEquity : RAW.strategies[n].equity,
   })),
 });
 
-// 指标子图：MACD（DIF/DEA/柱 + 背离点）与 ADX/DI（20/25 阈值线）
-if (indChart) {
-  const IND = RAW.ind;
-  const grids = [], xAxes = [], yAxes = [], series = [], lg = [];
-  let g = -1;
-  if (IND.dif) {
-    g++;
-    grids.push({ left: 60, right: 16, top: 26, height: 95 });
-    xAxes.push({ type: 'category', gridIndex: g, data: RAW.categories,
-                 axisLabel: { show: false }, axisTick: { show: false } });
-    yAxes.push({ gridIndex: g, scale: true });
-    lg.push('DIF', 'DEA', 'MACD柱');
-    series.push(
-      { name: 'DIF', type: 'line', xAxisIndex: g, yAxisIndex: g, data: IND.dif, showSymbol: false,
-        itemStyle: { color: '#5470c6' }, lineStyle: { width: 1.3 },
-        markLine: { silent: true, symbol: 'none', label: { show: false },
-                    lineStyle: { type: 'dashed', color: '#bbb' }, data: [{ yAxis: 0 }] } },
-      { name: 'DEA', type: 'line', xAxisIndex: g, yAxisIndex: g, data: IND.dea, showSymbol: false,
-        itemStyle: { color: '#e6a23c' }, lineStyle: { width: 1.1 } },
-      { name: 'MACD柱', type: 'bar', xAxisIndex: g, yAxisIndex: g, data: IND.hist, barWidth: '60%',
-        itemStyle: { color: p => p.value == null || p.value >= 0 ? '#ef232a' : '#14b143' } });
-    if (IND.bull) {
-      lg.push('底背离');
-      series.push({ name: '底背离', type: 'scatter', xAxisIndex: g, yAxisIndex: g, data: IND.bull,
-        symbolSize: 6, z: 6, itemStyle: { color: '#14b143', borderColor: '#fff', borderWidth: 1 } });
-    }
-    if (IND.bear) {
-      lg.push('顶背离');
-      series.push({ name: '顶背离', type: 'scatter', xAxisIndex: g, yAxisIndex: g, data: IND.bear,
-        symbolSize: 6, z: 6, itemStyle: { color: '#ef232a', borderColor: '#fff', borderWidth: 1 } });
-    }
+// 净值随缩放窗口重新基准（窗口首日=1）：否则看近一年时，曲线只是全周期净值的一段平台
+let eqTimer = null;
+function rebaseEquity() {
+  const dz = (eqChart.getOption().dataZoom || [])[0];
+  if (!dz) return;
+  const i0 = Math.max(0, Math.floor(N * dz.start / 100));
+  const i1 = Math.min(N - 1, Math.ceil(N * dz.end / 100) - 1);
+  const series = eqNames.map(n => {
+    const arr = n === '买入持有' ? RAW.holdEquity : RAW.strategies[n].equity;
+    const base = arr[i0] || 1;
+    return { name: n, data: arr.map((v, i) => (i < i0 || i > i1) ? null : v / base) };
+  });
+  eqChart.setOption({ series });
+  const s = RAW.strategies[current];
+  if (s && s.equity) {
+    const r = (s.equity[i1] / s.equity[i0] - 1) * 100;
+    const h = (RAW.holdEquity[i1] / RAW.holdEquity[i0] - 1) * 100;
+    document.getElementById('eqVals').innerHTML = '窗口内 策略 <b class="' + cls(r) + '">' + pct(r)
+      + '</b>　买入持有 <span class="' + cls(h) + '">' + pct(h) + '</span>';
   }
-  if (IND.adx) {
-    g++;
-    grids.push({ left: 60, right: 16, top: 134, height: 95 });
-    xAxes.push({ type: 'category', gridIndex: g, data: RAW.categories,
-                 axisLabel: { formatter: v => v.slice(2) } });
-    yAxes.push({ gridIndex: g });
-    lg.push('ADX', '+DI', '-DI');
-    series.push(
-      { name: 'ADX', type: 'line', xAxisIndex: g, yAxisIndex: g, data: IND.adx, showSymbol: false,
-        itemStyle: { color: '#333' }, lineStyle: { width: 1.6 },
-        markLine: { silent: true, symbol: 'none', label: { show: false },
-                    lineStyle: { type: 'dashed', color: '#999' }, data: [{ yAxis: 20 }, { yAxis: 25 }] } },
-      { name: '+DI', type: 'line', xAxisIndex: g, yAxisIndex: g, data: IND.pdi, showSymbol: false,
-        itemStyle: { color: '#e6a23c' }, lineStyle: { width: 1 } },
-      { name: '-DI', type: 'line', xAxisIndex: g, yAxisIndex: g, data: IND.mdi, showSymbol: false,
-        itemStyle: { color: '#2e8b57' }, lineStyle: { width: 1 } });
-  }
-  indChart.setOption({
+}
+eqChart.on('dataZoom', () => { clearTimeout(eqTimer); eqTimer = setTimeout(rebaseEquity, 160); });
+let indMode = 'macd';
+const IND = RAW.ind;
+function curZoom() {
+  const dz = (mainChart.getOption().dataZoom || [])[0];
+  return dz && dz.start != null ? { start: dz.start, end: dz.end } : { start: zoomStart, end: 100 };
+}
+function macdOption() {
+  const z = curZoom();
+  const series = [
+    { name: 'DIF', type: 'line', data: IND.dif, showSymbol: false,
+      lineStyle: { width: 1.3, color: '#5470c6' }, itemStyle: { color: '#5470c6' },
+      markLine: { silent: true, symbol: 'none', label: { show: false },
+                  lineStyle: { type: 'dashed', color: '#bbb' }, data: [{ yAxis: 0 }] } },
+    { name: 'DEA', type: 'line', data: IND.dea, showSymbol: false,
+      lineStyle: { width: 1.1, color: '#e6a23c' }, itemStyle: { color: '#e6a23c' } },
+    { name: 'MACD柱', type: 'bar', data: IND.hist, barWidth: '60%',
+      itemStyle: { color: p => p.value == null || p.value >= 0 ? '#ef232a' : '#14b143' } },
+  ];
+  if (IND.bull) series.push({ name: '底背离', type: 'scatter', data: IND.bull, symbolSize: 6, z: 6,
+    itemStyle: { color: '#14b143', borderColor: '#fff', borderWidth: 1 } });
+  if (IND.bear) series.push({ name: '顶背离', type: 'scatter', data: IND.bear, symbolSize: 6, z: 6,
+    itemStyle: { color: '#ef232a', borderColor: '#fff', borderWidth: 1 } });
+  return {
     animation: false,
     tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
-    axisPointer: { link: [{ xAxisIndex: 'all' }] },
-    legend: { top: 2, type: 'scroll', data: lg },
-    grid: grids, xAxis: xAxes, yAxis: yAxes,
-    dataZoom: [{ type: 'inside', xAxisIndex: xAxes.map((_, i) => i), start: zoomStart, end: 100, zoomOnMouseWheel: 'shift' }],
+    grid: { left: GL, right: GR, top: 12, bottom: 26 },
+    xAxis: catAxis, yAxis: { scale: true, axisLabel: { fontSize: 10 } },
+    dataZoom: [{ type: 'inside', start: z.start, end: z.end, zoomOnMouseWheel: 'shift' }],
     series,
+  };
+}
+function adxOption() {
+  const z = curZoom();
+  return {
+    animation: false,
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+    grid: { left: GL, right: GR, top: 12, bottom: 26 },
+    xAxis: catAxis, yAxis: { min: 0, max: 100, axisLabel: { fontSize: 10 } },
+    dataZoom: [{ type: 'inside', start: z.start, end: z.end, zoomOnMouseWheel: 'shift' }],
+    series: [
+      { name: 'ADX', type: 'line', data: IND.adx, showSymbol: false,
+        lineStyle: { width: 1.6, color: '#333' }, itemStyle: { color: '#333' },
+        markLine: { silent: true, symbol: 'none', label: { show: false },
+                    lineStyle: { type: 'dashed', color: '#999' }, data: [{ yAxis: 20 }, { yAxis: 25 }] } },
+      { name: '+DI', type: 'line', data: IND.pdi, showSymbol: false,
+        lineStyle: { width: 1, color: '#e6a23c' }, itemStyle: { color: '#e6a23c' } },
+      { name: '-DI', type: 'line', data: IND.mdi, showSymbol: false,
+        lineStyle: { width: 1, color: '#2e8b57' }, itemStyle: { color: '#2e8b57' } },
+    ],
+  };
+}
+function indValues() {
+  const box = document.getElementById('indVals');
+  if (!IND || !box) return;
+  if (indMode === 'macd') {
+    const d = IND.dif && IND.dif[N - 1], s = IND.dea && IND.dea[N - 1], h = IND.hist && IND.hist[N - 1];
+    box.textContent = 'DIF ' + (d == null ? '--' : d.toFixed(4)) + '　DEA ' + (s == null ? '--' : s.toFixed(4))
+      + '　柱 ' + (h == null ? '--' : (h >= 0 ? '+' : '') + h.toFixed(4));
+  } else {
+    box.textContent = 'ADX ' + IND.adx[N - 1].toFixed(1) + '　+DI ' + IND.pdi[N - 1].toFixed(1)
+      + '　−DI ' + IND.mdi[N - 1].toFixed(1);
+  }
+}
+function renderInd() {
+  if (!indChart) return;
+  indChart.setOption(indMode === 'macd' ? macdOption() : adxOption(), true);
+  const cb = document.getElementById('tipInd');
+  if (cb) indChart.setOption({ tooltip: { showContent: cb.checked } });
+  indValues();
+}
+if (indChart) {
+  renderInd();
+  document.querySelectorAll('.tab[data-ind]').forEach(t => {
+    t.onclick = () => {
+      indMode = t.dataset.ind;
+      document.querySelectorAll('.tab[data-ind]').forEach(x => x.classList.toggle('on', x === t));
+      renderInd();
+    };
   });
 }
 
-// 浮窗开关：控制各图 tooltip 浮层显隐（关闭时保留十字准线定位）
+// 浮窗开关
 document.getElementById('tipMain').addEventListener('change', e =>
   mainChart.setOption({ tooltip: { showContent: e.target.checked } }));
 document.getElementById('tipInd').addEventListener('change', e => {
@@ -356,103 +973,217 @@ document.getElementById('tipInd').addEventListener('change', e => {
 document.getElementById('tipEq').addEventListener('change', e =>
   eqChart.setOption({ tooltip: { showContent: e.target.checked } }));
 
-const select = document.getElementById('strategy');
-const summary = document.getElementById('summary');
-const dayInfo = document.getElementById('dayInfo');
-const detail = document.getElementById('detail');
-const quality = document.getElementById('quality');
-const tradesBox = document.getElementById('trades');
-let current = null;
-
-const pct = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
-const cls = v => v >= 0 ? 'pos' : 'neg';
-const md = d => d.slice(5);
-
+// ===== 策略导航 =====
+const railChips = document.getElementById('railChips');
+const railList = document.getElementById('railList');
+const strategySel = document.getElementById('strategySel');
+const allNames = RAW.groups.reduce((a, g) => a.concat(g.names), []);
 RAW.groups.forEach(g => {
   const og = document.createElement('optgroup');
   og.label = g.label;
-  g.names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; og.appendChild(o); });
-  select.appendChild(og);
+  g.names.forEach(n => {
+    const o = document.createElement('option');
+    o.value = n;
+    o.textContent = n;
+    og.appendChild(o);
+  });
+  strategySel.appendChild(og);
 });
+let activeGroup = RAW.groups[0].label;
+let current = null;
+
+function renderRail() {
+  railChips.innerHTML = RAW.groups.map(g =>
+    '<span class="chip' + (g.label === activeGroup ? ' on' : '') + '" data-g="' + g.label + '">'
+    + g.label + '<i>' + g.names.length + '</i></span>').join('');
+  const names = (RAW.groups.find(g => g.label === activeGroup) || { names: [] }).names;
+  railList.innerHTML = names.length ? names.map(n => {
+    const m = RAW.strategies[n].metrics;
+    return '<div class="list-row' + (n === current ? ' on' : '') + '" data-n="' + n + '">'
+      + '<i class="dot" style="width:6px;height:6px;border-radius:50%;background:' + (m.ret >= 0 ? '#c23531' : '#2e8b57') + '"></i>'
+      + '<span class="grow">' + n + '</span><b class="' + cls(m.ret) + '">' + pct(m.ret) + '</b></div>';
+  }).join('') : '<div class="list-row dim">没有匹配的策略</div>';
+  document.getElementById('railCount').textContent = allNames.length;
+}
+railChips.onclick = e => {
+  const c = e.target.closest('[data-g]');
+  if (!c) return;
+  activeGroup = c.dataset.g;
+  renderRail();
+};
+function pick(n) {
+  activeGroup = groupOf(n) || activeGroup;
+  applyStrategy(n);
+  document.body.classList.remove('rail-open');
+}
+railList.onclick = e => {
+  const r = e.target.closest('[data-n]');
+  if (r) pick(r.dataset.n);
+};
+strategySel.onchange = () => pick(strategySel.value);
+document.getElementById('mStrategy').onclick = () => document.body.classList.toggle('rail-open');
+document.getElementById('railClose').onclick = () => document.body.classList.remove('rail-open');
+
+// ===== 交易列表 =====
+const tradesBox = document.getElementById('trades');
+const detail = document.getElementById('detail');
+const dayInfo = document.getElementById('dayInfo');
+const quality = document.getElementById('quality');
 
 function head(cols) {
   tradesBox.innerHTML = '<div class="t-head">' + cols.map(c => '<span>' + c + '</span>').join('') + '</div>';
 }
-function row(cells, bi, si, click) {
+function row(cells, bi, si, info) {
   const r = document.createElement('div');
   r.className = 't-row';
   r.innerHTML = cells.map(c => '<span>' + c + '</span>').join('');
   r.onclick = () => {
     document.querySelectorAll('.t-row.active').forEach(x => x.classList.remove('active'));
     r.classList.add('active');
-    focusRange(bi, si, click);
+    focusRange(bi, si, info);
   };
   tradesBox.appendChild(r);
 }
-
 function focusRange(bi, si, info) {
   const pad = 30;
   mainChart.dispatchAction({ type: 'dataZoom',
     start: Math.max(0, (bi - pad) * 100 / N), end: Math.min(100, (si + pad) * 100 / N) });
   const cmp = Object.entries(RAW.strategies)
-    .map(([n, st]) => { const r = (st.equity[si] / st.equity[bi] - 1) * 100;
-      return '<span class="cmp-item ' + cls(r) + '">' + n + ' ' + pct(r) + '</span>'; })
-    .join('');
+    .map(([n, s]) => {
+      const r = (s.equity[si] / s.equity[bi] - 1) * 100;
+      return '<span class="cmp-item ' + cls(r) + '">' + n + ' ' + pct(r) + '</span>';
+    }).join('');
   const hr = (RAW.holdEquity[si] / RAW.holdEquity[bi] - 1) * 100;
   detail.innerHTML = info + '<br><span style="color:#555">同区间: ' + cmp
     + '<span class="' + cls(hr) + '">持有 ' + pct(hr) + '</span></span>';
 }
 
-function markPoints(bd, bp, sd, sp) {
-  mainChart.setOption({ series: [
-    { id: 'fbuy', data: bd == null ? [] : [[bd, bp]] },
-    { id: 'fsell', data: sd == null ? [] : [[sd, sp]] },
-  ]});
+// ===== 标记与持仓带 =====
+function buildMarks(s) {
+  const buys = [], sells = [], settles = [], bands = [];
+  const last = cats[N - 1];
+  if (s.kind === 'switch') {
+    (s.events || []).forEach(e => {
+      bands.push({ a: e.bd, b: e.ed, level: 3, color: e.k === 't' ? '#c23531' : '#2e8b57' });
+      if (e.k === 't') {
+        buys.push({ value: [e.bd, RAW.kline[e.bi][0]], n: 1 });
+        sells.push({ value: [e.ed, RAW.kline[e.ei][0]], n: 1 });
+      }
+    });
+  } else {
+    (s.buys || []).forEach(b => buys.push({ value: [b[0], b[1]], n: 1 }));
+    const byDay = {};
+    (s.sells || []).forEach(x => { (byDay[x[0]] = byDay[x[0]] || []).push(x[1]); });
+    Object.keys(byDay).sort().forEach(d =>
+      sells.push({ value: [d, byDay[d][0]], n: byDay[d].length }));
+    if (s.kind === 'ladder') {
+      (s.rounds || []).forEach(r => {
+        let lvl = 3, prev = r.bd;
+        const days = [...new Set((s.sells || []).filter(x => x[0] > r.bd && x[0] <= r.sd).map(x => x[0]))].sort();
+        days.forEach(d => {
+          bands.push({ a: prev, b: d, level: lvl, color: '#e6a23c' });
+          lvl = Math.max(0, lvl - (s.sells || []).filter(x => x[0] === d).length);
+          prev = d;
+        });
+        if (lvl > 0) bands.push({ a: prev, b: r.sd, level: lvl, color: '#e6a23c' });
+      });
+    } else {
+      (s.buys || []).forEach(b => {
+        const next = (s.sells || []).find(x => x[0] > b[0]);
+        bands.push({ a: b[0], b: next ? next[0] : last, level: 3, color: '#e6a23c' });
+      });
+      const lastTrade = (s.tradeList || []).slice(-1)[0];
+      if (lastTrade && lastTrade.sd === last && !byDay[last]) settles.push({ value: [last, lastTrade.sp], n: 0 });
+    }
+  }
+  const holding = bands.some(b => b.b === last && b.level > 0);
+  // 自定义系列在 category 轴上用下标定位（传日期字符串 api.coord 拿不到像素）
+  const bandData = bands.map(b => ({ value: [dateIdx[b.a], dateIdx[b.b], b.level, b.color] }));
+  return { buys, sells, settles, bands: bandData, holding };
+}
+
+function renderMetrics(name) {
+  const m = RAW.strategies[name].metrics;
+  const hm = RAW.holdMetrics || {};
+  const winN = m.win == null ? null : Math.round(m.trades * m.win / 100);
+  document.getElementById('metricsName').textContent = groupOf(name);
+  document.getElementById('metrics').innerHTML =
+    '<div class="metric"><div class="k">总收益</div><div class="v ' + cls(m.ret) + '">' + pct(m.ret) + '</div><div class="s">' + m.trades + ' 轮</div></div>'
+    + '<div class="metric"><div class="k">年化</div><div class="v ' + cls(m.annual) + '">' + pct(m.annual) + '</div><div class="s">名义收益</div></div>'
+    + '<div class="metric"><div class="k">最大回撤</div><div class="v neg">' + (m.dd == null ? '--' : m.dd.toFixed(1) + '%') + '</div><div class="s">买入持有 ' + (hm.dd == null ? '--' : hm.dd.toFixed(1) + '%') + '</div></div>'
+    + '<div class="metric"><div class="k">夏普</div><div class="v">' + f2(m.sharpe) + '</div><div class="s">每单位波动</div></div>'
+    + '<div class="metric"><div class="k">卡尔玛</div><div class="v">' + f2(m.calmar) + '</div><div class="s">收益/回撤</div></div>'
+    + '<div class="metric"><div class="k">胜率</div><div class="v">' + (m.win == null ? '--' : m.win.toFixed(1) + '%') + '</div><div class="s">'
+    + (winN == null ? '—' : winN + ' 胜 / ' + (m.trades - winN) + ' 负') + '</div></div>'
+    + '<div class="metrics-foot"><span>买入持有同期 <span class="' + cls(hm.ret) + '">' + pct(hm.ret) + '</span></span><span>零成本回测</span></div>';
 }
 
 function applyStrategy(name) {
   current = name;
-  select.value = name;
+  activeGroup = groupOf(name) || activeGroup;
   const s = RAW.strategies[name];
-  // 净值图：当前策略加入显示（其余保持用户自己的勾选状态）
+  const m = s.metrics || {};
+  strategySel.value = name;
+  document.getElementById('stratName').textContent = name;
+  document.getElementById('stratSub').textContent = groupOf(name);
+  document.getElementById('stratMeta').textContent = (m.trades == null ? '' : m.trades + ' ' + (s.kind === 'ladder' ? '轮' : '笔'))
+    + (m.win == null ? '' : ' · 胜率 ' + m.win.toFixed(1) + '%');
+
+  const mk = buildMarks(s);
+  mainChart.setOption({ series: [
+    { id: 'band', data: mk.bands },
+    { id: 'buy', data: mk.buys },
+    { id: 'sell', data: mk.sells },
+    { id: 'settle', data: mk.settles },
+    { id: 'kline', markArea: { silent: true, data: (s.areas || []).map(a => [
+      { xAxis: cats[a[0]], itemStyle: { color: a[2] } }, { xAxis: cats[a[1]] }]) } },
+  ] });
+  const pill = document.getElementById('posPill');
+  pill.textContent = mk.holding ? '持仓中' : '空仓';
+  pill.className = 'hold-pill' + (mk.holding ? ' on' : '');
+
   eqSel[name] = true;
   eqChart.setOption({ legend: { selected: eqSel } });
-  mainChart.setOption({ series: [
-    { id: 'buy', name: name + ' 买入', data: s.buys || [] },
-    { id: 'sell', name: name + ' 卖出', data: s.sells || [] },
-    { id: 'fbuy', data: [] }, { id: 'fsell', data: [] },
-    { name: 'K线', markArea: { silent: true, data: (s.areas || []).map(a => [
-      { xAxis: RAW.categories[a[0]], itemStyle: { color: a[2] } },
-      { xAxis: RAW.categories[a[1]] }]) } },
-  ]});
-  summary.innerHTML = '<b>' + name + '</b>　' + (s.desc || '');
+  document.getElementById('eqVals').innerHTML = '策略 <b class="' + cls(m.ret) + '">' + pct(m.ret)
+    + '</b>　买入持有 <span class="' + cls(RAW.holdMetrics.ret) + '">' + pct(RAW.holdMetrics.ret) + '</span>';
+
+  document.getElementById('panelName').textContent = name;
+  document.getElementById('mStrategy').innerHTML = '<span class="ms-k">策略</span><b>' + name
+    + '</b><span class="ms-m ' + cls(m.ret) + '">' + pct(m.ret) + '</span><span class="ms-arrow">▾</span>';
+  document.getElementById('metrics').setAttribute('data-n', name);
+
+  renderMetrics(name);
   quality.innerHTML = s.quality || '';
-  const sq = document.getElementById('secQuality');
-  if (sq) sq.style.display = s.quality ? '' : 'none';
-  detail.innerHTML = '<span style="color:#999">点击下方列表中的交易行：定位 K 线区间，并显示同期跨策略收益对比</span>';
+  detail.innerHTML = '<span style="color:#999">点击下方交易行：定位区间并显示同期跨策略收益</span>';
 
   if (s.kind === 'ladder') {
-    head(['#', '买入→离场', '三档出场', '轮收益', '原因']);
+    head(['区间', '档位', '收益', '原因']);
     s.rounds.forEach((t, i) => row(
-      [i + 1, md(t.bd) + '→' + md(t.sd), (t.tiers || '').replace(/ \/ /g, '/'), '<b class="' + cls(t.ret) + '">' + pct(t.ret) + '</b>', t.reason],
+      [md(t.bd) + '→' + md(t.sd), (t.tiers || '').split(' / ').filter(x => x !== '-').length + '/3',
+       '<b class="' + cls(t.ret) + '">' + pct(t.ret) + '</b>', t.reason],
       t.bi, t.maxSi, '<b>本轮回合 ' + pct(t.ret) + '</b>（' + t.bd + ' ' + t.bp + ' → ' + t.sd + '）　三档: ' + t.tiers + '　离场原因: ' + t.reason));
   } else if (s.kind === 'switch') {
-    head(['#', '类型 区间', '明细', '收益', '天数']);
+    head(['区间', '类型', '收益', '天数']);
     s.events.forEach((e, i) => row(
-      [i + 1, (e.k === 't' ? '<span class="tag t">趋势</span>' : '<span class="tag g">网格</span>') + md(e.bd) + '→' + md(e.ed),
-       e.info, '<b class="' + cls(e.ret) + '">' + pct(e.ret) + '</b>', e.days + 'd'],
+      [md(e.bd) + '→' + md(e.ed), e.k === 't' ? '<span class="tag t">趋势</span>' : '<span class="tag g">网格</span>',
+       '<b class="' + cls(e.ret) + '">' + pct(e.ret) + '</b>', e.days + 'd'],
       e.bi, e.ei, '<b>' + (e.k === 't' ? '趋势笔' : '网格轮') + ' ' + pct(e.ret) + '</b>（' + e.bd + ' → ' + e.ed + '）　' + e.info));
   } else {
-    head(['#', '买入 → 卖出', '价格', '收益', '天数']);
+    head(['区间', '天数', '收益', '价格']);
     s.tradeList.forEach((t, i) => row(
-      [i + 1, md(t.bd) + ' → ' + md(t.sd), t.bp + '→' + t.sp,
-       '<b class="' + cls(t.ret) + '">' + pct(t.ret) + '</b>', t.days + 'd'],
+      [md(t.bd) + '→' + md(t.sd), t.days + 'd',
+       '<b class="' + cls(t.ret) + '">' + pct(t.ret) + '</b>', t.bp + '→' + t.sp],
       t.bi, t.si, '<b>本笔 ' + pct(t.ret) + '</b>（' + t.bd + ' ' + t.bp + ' → ' + t.sd + ' ' + t.sp + '，' + t.days + ' 天）　最高浮盈 ' + pct(t.runup) + '　最深浮亏 ' + pct(t.dd)));
-    markPoints(null, 0, null, 0);
   }
+  document.getElementById('tradeCount').textContent = (m.trades == null ? '' : m.trades + ' ' + (s.kind === 'ladder' ? '轮' : '笔'));
+
+  renderRail();
   renderRank();
+  clearTimeout(eqTimer);
+  eqTimer = setTimeout(rebaseEquity, 0);
 }
 
+// 主图点击：当日持仓与浮盈
 mainChart.on('click', params => {
   if (params.seriesType !== 'candlestick') return;
   const s = RAW.strategies[current];
@@ -465,12 +1196,11 @@ mainChart.on('click', params => {
       + '　浮动盈亏 <b class="' + cls((c / cost - 1) * 100) + '">' + pct((c / cost - 1) * 100) + '</b>';
 });
 
-// ===== 策略排名表：全策略指标对比 + 综合分 =====
+// ===== 策略排名 =====
 const rankBox = document.getElementById('rank');
 const rankRows = Object.keys(RAW.strategies)
   .map(n => ({ name: n, m: RAW.strategies[n].metrics }))
   .concat([{ name: '买入持有', m: RAW.holdMetrics }]);
-// 综合分 = 五项指标各自排名(0 起)的平均，越小越优；缺失值按最差处理
 const WORST = { ret: -Infinity, annual: -Infinity, dd: Infinity, sharpe: -Infinity, calmar: -Infinity };
 const vOf = (r, k) => r.m[k] == null ? WORST[k] : r.m[k];
 [
@@ -484,19 +1214,18 @@ const vOf = (r, k) => r.m[k] == null ? WORST[k] : r.m[k];
     .forEach((r, i) => { r.score = (r.score || 0) + i; });
 });
 rankRows.forEach(r => { r.score /= 5; });
+const maxRet = Math.max.apply(null, rankRows.map(r => r.m.ret == null ? 0 : r.m.ret));
 
 const RANK_COLS = [
   { k: 'name', label: '策略', dir: 1, get: r => r.name, fmt: v => v },
-  { k: 'ret', label: '总收益', dir: -1, get: r => r.m.ret,
-    fmt: v => '<span class="' + cls(v) + '">' + pct(v) + '</span>' },
-  { k: 'annual', label: '年化', dir: -1, get: r => r.m.annual,
-    fmt: v => '<span class="' + cls(v) + '">' + pct(v) + '</span>' },
+  { k: 'ret', label: '总收益', dir: -1, get: r => r.m.ret, fmt: v => {
+      const w = Math.max(0, Math.min(100, (v == null ? 0 : v) / maxRet * 100));
+      return '<div class="ret-cell"><span class="ret-bar"><i style="width:' + w.toFixed(0) + '%"></i></span>'
+        + '<b class="' + cls(v) + '">' + (v == null ? '--' : pct(v)) + '</b></div>';
+    } },
   { k: 'dd', label: '最大回撤', dir: 1, get: r => r.m.dd,
-    fmt: v => '<span class="neg">' + v.toFixed(1) + '%</span>' },
-  { k: 'sharpe', label: '夏普', dir: -1, get: r => r.m.sharpe, fmt: v => v == null ? '--' : v.toFixed(2) },
-  { k: 'calmar', label: '卡尔玛', dir: -1, get: r => r.m.calmar, fmt: v => v == null ? '--' : v.toFixed(2) },
-  { k: 'trades', label: '交易数', dir: -1, get: r => r.m.trades, fmt: v => v },
-  { k: 'win', label: '胜率', dir: -1, get: r => r.m.win, fmt: v => v == null ? '--' : v.toFixed(1) + '%' },
+    fmt: v => '<span class="neg">' + (v == null ? '--' : v.toFixed(1) + '%') + '</span>' },
+  { k: 'sharpe', label: '夏普', dir: -1, get: r => r.m.sharpe, fmt: v => f2(v) },
   { k: 'score', label: '综合分', dir: 1, get: r => r.score, fmt: v => v.toFixed(1) },
 ];
 let rankKey = 'score', rankDir = 1;
@@ -513,13 +1242,12 @@ function renderRank() {
     return (d !== 0 ? d : a.name.localeCompare(b.name, 'zh')) * rankDir;
   });
   const th = RANK_COLS.map(c =>
-    '<th data-k="' + c.k + '">' + c.label +
-    (c.k === rankKey ? (rankDir === 1 ? ' ▲' : ' ▼') : '') + '</th>').join('');
+    '<th data-k="' + c.k + '">' + c.label + (c.k === rankKey ? (rankDir === 1 ? ' ▲' : ' ▼') : '') + '</th>').join('');
   const trs = rows.map((r, i) =>
-    '<tr data-n="' + r.name + '"' + (r.name === current ? ' class="active"' : '') + '>' +
-    '<td>' + (i + 1) + '</td>' +
-    RANK_COLS.map(c => '<td>' + c.fmt(c.get(r)) + '</td>').join('') +
-    '</tr>').join('');
+    '<tr data-n="' + r.name + '"' + (r.name === current ? ' class="active"' : '') + '>'
+    + '<td>' + (i + 1) + '</td>'
+    + RANK_COLS.map(c => '<td>' + c.fmt(c.get(r)) + '</td>').join('')
+    + '</tr>').join('');
   rankBox.innerHTML = '<table><thead><tr><th>排名</th>' + th + '</tr></thead><tbody>' + trs + '</tbody></table>';
   rankBox.querySelectorAll('th[data-k]').forEach(el => {
     el.onclick = () => {
@@ -530,14 +1258,57 @@ function renderRank() {
     };
   });
   rankBox.querySelectorAll('tbody tr').forEach(tr => {
-    const n = tr.dataset.n;
-    if (n in RAW.strategies) tr.onclick = () => applyStrategy(n);
+    tr.onclick = () => { if (tr.dataset.n in RAW.strategies) pick(tr.dataset.n); };
   });
 }
 
-select.addEventListener('change', () => applyStrategy(select.value));
-applyStrategy('三档+冷却协议');
-window.addEventListener('resize', () => { mainChart.resize(); eqChart.resize(); if (indChart) indChart.resize(); });
+// ===== 使用说明 / 术语 =====
+(function () {
+  const RULES = {
+    '单指标': '四个信号源各自独立成策略：MA5x10 / MA5x20 / MA10x20 的多头 = 快线 MA 在慢线 MA 之上，MACD 的多头 = DIF 在 DEA 之上。多头成立即持仓，转空即清仓。均线越短越灵敏、假信号越多；越慢越钝，但过滤噪音更彻底。',
+    '双确认': '两个成员<b>同时多头</b>才持仓（AND），例如 MA5x20 + MACD = MA5 &gt; MA20 且 DIF &gt; DEA；任一成员转空即卖出，全部重新转多才买回。确认的价值在信息异源（均线 × MACD），不在数量。',
+    '三确认': '三个成员同时多头才持仓（AND），任一转空即离场。含 MA5x10 + MA10x20 的传递性冗余组合已跳过（两者数学上蕴含 MA5x20），不重复回测。成员越多，入场越晚、笔数越少。',
+    '对偶': '任一成员多头即持仓（OR），与 AND 是光谱两端：最灵敏、笔数最多，震荡行情里磨损最重，作为对照基准。',
+    '过滤版': '在双确认之上再 AND 一个环境掩码：过滤器不通过不开火，持仓中失效立即清仓。六种过滤器：<span class="term" data-term="adx">ADX≥20 / ADX≥25</span>（趋势强度门槛）、DIF 零上（DIF &gt; 0）、底背离前兆（近 10 根内出现底背离）、周线 MA 多头 / 周线 MACD 多头（大周期许可，按 date≤t 对齐防未来函数）。对已经很强的双确认，滞后型过滤器常是负贡献，稳定的收益在回撤端。',
+    '仓位管理': '三档+冷却协议：入场沿用双确认（T+1 开盘建仓，仓位拆 33/33/34）；离场分三档——浮盈≥5% 次日开盘减 1/3、止损上移至成本，浮盈≥10% 或<span class="term" data-term="div">顶背离</span>再减 1/3、止损上移至一档价，最后一档按 MA20 → MA10（浮盈 10~20%）→ MA5（&gt;20%）移动止损只上不下；双确认转空时次日开盘清仓剩余档；止损后按连续次数冷却 3/6/10/20 个交易日，一轮盈利后计数归零。止损为盘中触价成交。列表按「轮」展示，一个 ▲ 可能对应多个 ▼。',
+    '切换系统': '双确认 + 市场状态分流：信号多头跑趋势层（单笔进 / 出）；信号空头且 regime 判为震荡（<span class="term" data-term="cohesion">ADX &lt; 25 且近 5 根未上行、均线粘合度 &lt; 3%、收盘在 Donchian(20) 区间内</span>，三条件全过）时跑<span class="term" data-term="grid">斐波那契网格</span>（1/8 资金一档、卖出后更新基准、连续 3 次同向触发自保）；其余空仓，趋势优先平网格。「+网格方向过滤」额外要求周线 MACD 多头才开网格。主图背景条带就是三种模式：红=趋势 / 绿=网格 / 灰=现金。',
+    '密度策略': '信号密度(5天/3)：回看最近 5 根 K 线，统计全部掩码型策略（单指标 / 确认 / 过滤版）的买入触发与卖出触发次数；买入触发≥3 次 → 转持仓，卖出触发≥3 次 → 转空仓，其余维持原状态（状态机，而非每天重算各信号）。三档 / 切换不纳入计数，避免重复。',
+  };
+  document.getElementById('guideRules').innerHTML = RAW.groups.map(g => {
+    if (!RULES[g.label]) return '';
+    return '<div class="g-rule"><h4>' + g.label + '　<span style="font-weight:400;color:#999">'
+      + g.names.length + ' 个策略</span></h4>'
+      + '<div class="g-names">' + g.names.map(n => '<span>' + n + '</span>').join('') + '</div>'
+      + '<p>' + RULES[g.label] + '</p></div>';
+  }).join('');
+})();
+
+const guideBox = document.getElementById('guide');
+document.getElementById('helpBtn').addEventListener('click', () => {
+  guideBox.open = !guideBox.open;
+  if (guideBox.open) guideBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-term]');
+  if (!t) return;
+  const card = document.getElementById('d-' + t.dataset.term);
+  if (!card) return;
+  ev.preventDefault();
+  guideBox.open = true;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  card.classList.remove('hl');
+  void card.offsetWidth;
+  card.classList.add('hl');
+  setTimeout(() => card.classList.remove('hl'), 2400);
+});
+
+window.addEventListener('resize', () => { charts.forEach(c => c.resize()); });
+
+// 初始策略：优先三档，否则第一组第一个
+if (indChart) renderInd();
+const boot = RAW.strategies['三档+冷却协议'] ? '三档+冷却协议' : RAW.groups[0].names[0];
+applyStrategy(boot);
+
 </script>
 </body>
 </html>
