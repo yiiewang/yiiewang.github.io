@@ -13,6 +13,7 @@
 - 启用官方 `social` 插件（0.0.67+）按页生成社交卡。`theme.logo` 是 ICO，插件不支持该格式，直接启用会报 `RuntimeError: unsupported social background format`；需用 `[project.plugins.social.cards_layout_options] logo = "docs/assets/images/logo.png"` 覆盖，且该路径从项目根解析（不是 docs_dir）。实测 0.1.3 的原生实现无需额外 Python / 系统依赖。
 - 新增根目录 `CHANGELOG.md`，记录本次升级与官方插件迁移。
 - 新增站点统计（Umami Cloud 托管方案）：`zensical.toml` 增加 `[project.extra.umami].website_id` 作为采集脚本唯一配置入口，留空时 `overrides/main.html` 的 scripts 块不注入脚本，避免向无效 ID 发送采集请求；配置后以 `defer` 加载 `https://cloud.umami.is/script.js`。新增 `docs/stats/index.md` 静态引导页并挂入 `nav`，通过 Share URL 只读链接跳转公开面板——本站为纯 GitHub Pages，无服务端可配 nginx 反代，且 Umami 的 `ALLOWED_FRAME_URLS` 是自建实例的 build-time 变量（Cloud 端不可设），故不使用 iframe 嵌入。GA（`extra.analytics`）保持原样。
+- 新增项目级技能 `.skills/wechat-draft/`：把 `docs/blog/posts/**/*.md` 一键推成微信公众号草稿。`scripts/push_draft.py` 完成 `stable_token`（缓存到 `~/.cache/wechat-draft/`，提前 5 分钟过期）→ 封面 `material/add_material` 永久素材（按文件 sha256 缓存 `media_id`，避免消耗 5000 张配额）→ 正文图片 `media/uploadimg` 转存 `mmbiz.qpic.cn` → `draft/add` 建草稿的链路。Markdown 渲染后全量注入内联样式（微信会剥 `<style>` 与 `class`），删 `<!-- more -->` 与 H1；`uploadimg` 的 1MB 限制由 Pillow 缩放 + JPEG 降质兜底，svg 走 `cairosvg` / `rsvg-convert` / `inkscape` 转 PNG。正文超过约 2 万字符上限时按 H2 自动分篇为（上）（中）（下）多条草稿；`draft/add` 不幂等，推送前用 `draft/batchget` 按标题精确查重，命中则跳过。「外链不可点」用 `--link-mode footnote` 转文末参考列表，`--dry-run` 只渲染 HTML 不调接口。凭据从仓库外 `~/.wechat-gzh.env` 读取，不写入仓库，模板放在 `references/wechat-gzh.env.example`，用 `install -m 600` 复制后填值。
 
 ### Changed
 
