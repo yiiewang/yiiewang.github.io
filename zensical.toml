@@ -497,6 +497,7 @@ pymdownx.tilde = {}
 #
 # 插件现状（rss / llmstxt / social 用官方原生插件，blog 不接入，保留自建宏）：
 #   blog     → 文章列表由 scripts/blog_macros.py 的宏渲染
+#   jupyter  → mkdocs-jupyter 兼容插件渲染 .ipynb（镜像内置 nbconvert/jupytext）
 #   privacy  → 外部 CDN 资源已手动本地化（mermaid/katex → assets/vendor/）
 #   optimize → 不压缩图片、不生成 srcset 响应式变体
 # 兼容列表：https://zensical.org/docs/compatibility/mkdocs/plugins/
@@ -535,6 +536,13 @@ render_by_default = false
 on_error_fail = true
 # module_name 默认是 "main"（即项目根目录 main.py），这里指向 scripts/blog_macros.py
 module_name = "scripts/blog_macros"
+
+[project.plugins."mkdocs-jupyter"]
+# 0.1.7+ 原生兼容 mkdocs-jupyter：把 notebook 目录下的 .ipynb 渲染为页面（已保存输出）
+# 依赖镜像内的 nbconvert + jupytext；execute = false，构建时不执行 notebook
+# 只收 docs/notebooks/：notebook 不进导航，由 Markdown 文章用相对 .ipynb 链接引用
+# glob 无 globstar 语义，顶层与子目录两条都要写（只写 **/ 会漏掉顶层文件）
+include = ["notebooks/*.ipynb", "notebooks/**/*.ipynb"]
 
 [project.plugins.glightbox]
 

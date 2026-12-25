@@ -6,6 +6,8 @@
 
 ### Added
 
+- 构建工具 Zensical 从 `0.1.3` 升级到 `0.1.8`（0.1.4–0.1.8 无破坏性变更）：新增 `jupyter` 插件（0.1.7）、`git-authors` 插件（0.1.5）、`nav` 相对路径对齐 MkDocs、构建时报告缺失图片（0.1.6）、RSS 摘要改取渲染后正文并在浅克隆仓库时告警（0.1.7）、`serve` 模式镜像优化与视频 `poster` 处理（0.1.8），UI 更新至 v0.0.47。Dockerfile 除 `zensical==0.1.8` 外新增 Notebook 运行时依赖 `nbconvert>=7.2.9,<8` 与 `jupytext>=1.13.8,<2`。
+- 启用 `mkdocs-jupyter` 兼容插件（`zensical.toml` 的 `[project.plugins."mkdocs-jupyter"]`，TOML 键含连字符必须加引号；写成 `[project.plugins.jupyter]` 会被静默忽略并原样拷贝 `.ipynb`）。`include = ["notebooks/*.ipynb", "notebooks/**/*.ipynb"]` 只收 `docs/notebooks/`（glob 无 globstar 语义，两档都要写，只写 `**/` 会漏顶层文件），默认 `execute = false` 只展示已保存输出，故镜像无需 `ipykernel`。新增体验页 `docs/notebooks/notebook-demo.ipynb`：不进导航，由 `docs/lab/examples/index.md` 用相对 `.ipynb` 链接引用（实测 Zensical 会把 Markdown 里的 `.ipynb` 链接改写成渲染页 URL）；博客列表、RSS、llmstxt 仍只处理 `.md`，文章正文保持普通 Markdown 写链接即可。
 - 构建工具 Zensical 从 `0.0.66` 升级到 `0.1.3`。版本仍只固定在 `.github/workflows/Dockerfile`，`Makefile` 的 `PINNED_VERSION` 与 `ci.yml` 的 `Resolve image tag` 步骤自动推导镜像 tag；`zensical --version` 输出格式在新版仍是纯版本号，`Verify image version` 校验不会误判。
 - 启用官方 `exclude_docs`（0.0.70+）排除图源 `_*.ditaa.txt` / `_*.svgbob.txt`，7 个图源不再随站点发布，生成的 7 个 `_*.svg` 不受影响。配置校验要求字符串形式的多行 glob，写成数组会报 `'exclude_docs' must be a str`。
 - 启用官方 `llmstxt` 插件（0.0.67+）：按首页 / 博客 / 知识库 / 软考·架构师 / 设计模式 / 实验室六个命名分节生成 `llms.txt` 索引、约 307 个页面 Markdown 副本，并用 `full_output = "llms-full.txt"` 输出全文；`markdown_description` 保留站点介绍。配置校验要求 `sections` 为 mapping（分节名 → 页面路径列表），`title` / `pages` 数组形式会报 `sections must be a mapping`。

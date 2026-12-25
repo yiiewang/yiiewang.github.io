@@ -32,6 +32,10 @@ description: 博客全部可运行示例代码的目录：example/ 路径与文�
 
 不挂文章的小工具收在 `example/script/`——目前一件：[setup-zsh.sh](../tools/zsh-setup/)，一行 curl 装好 zsh 环境，文档见[工具页](../tools/zsh-setup/)。
 
+## Notebook
+
+可运行的 Notebook 收在仓库 `docs/notebooks/`，由 `mkdocs-jupyter` 插件自动渲染成独立页面（不进导航）；Markdown 文章里用相对 `.ipynb` 链接引用即可，构建时链接会被改写为页面地址。体验页：[Notebook 渲染体验](../../notebooks/notebook-demo.ipynb)。
+
 ---
 
 *最后更新：2026-10-28*

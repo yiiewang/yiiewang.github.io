@@ -22,7 +22,7 @@ make dev
 
 ```bash
 # 安装 Zensical（版本需与 .github/workflows/Dockerfile 一致 —— 全仓唯一版本源）
-pip install "zensical==0.1.3"
+pip install "zensical==0.1.8" "nbconvert>=7.2.9,<8" "jupytext>=1.13.8,<2"
 
 # 开发服务器（增量构建 + 热重载）
 make serve
@@ -51,11 +51,12 @@ make build
 
 ## 🔧 配置说明
 
-- **构建工具**：Zensical 0.1.3
+- **构建工具**：Zensical 0.1.8
 - **语言**：中文
 - **功能特性**：
   - 博客系统（文章列表由 `scripts/blog_macros.py` 的 `blog_list()` 宏渲染）
   - 代码高亮 / 数学公式（KaTeX）/ 图表（Mermaid）
+  - Notebook 渲染（`mkdocs-jupyter` 兼容插件，渲染 `docs/` 下的 `.ipynb`）
   - 图片灯箱（glightbox）
   - 标签系统
   - 全站搜索
@@ -90,7 +91,7 @@ make build
 
 配置文件：`.github/workflows/ci.yml`
 
-> 版本一致性：`zensical==0.1.3` 只固定在 `.github/workflows/Dockerfile`（全仓唯一版本源），
+> 版本一致性：`zensical==0.1.8` 只固定在 `.github/workflows/Dockerfile`（全仓唯一版本源），
 > Makefile 与 `.github/workflows/ci.yml` 的镜像 tag 都从它推导。升级时只需改 Dockerfile
 > 中的版本号，再 `make docker-build` 并推送镜像。
 
@@ -103,7 +104,7 @@ Zensical 自带差分构建缓存（`.cache/`），重复构建只需数秒：
 ```bash
 # 保留缓存卷，跨容器复用构建缓存
 docker run --rm -v $(pwd):/docs -v zensical-cache:/docs/.cache \
-  cloaks/zensical:0.1.3 build -f zensical.toml
+  cloaks/zensical:0.1.8 build -f zensical.toml
 ```
 
 ### 限制资源使用
@@ -114,7 +115,7 @@ docker run --rm \
   --memory="2g" \
   -v $(pwd):/docs \
   -p 8000:8000 \
-  cloaks/zensical:0.1.3 \
+  cloaks/zensical:0.1.8 \
   serve -f zensical.toml -a 0.0.0.0:8000
 ```
 
