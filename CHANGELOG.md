@@ -6,6 +6,7 @@
 
 ### Added
 
+- 新增「从经济到制度」十三篇系列合集：`docs/blog/posts/2026/12/27.md` 至 `27-13.md` 共 14 个文件（正文 13 篇 + 27-13 全系列总结/索引），统一补齐 frontmatter 与 `<!-- more -->` 摘要分隔符，并共用一个 `从经济到制度` 标签便于归档；`zensical.toml` 的「博客」导航新增「从经济到制度」分组，以 27-13 作为总索引置顶，其余 13 篇按编号排列。
 - 构建工具 Zensical 从 `0.1.3` 升级到 `0.1.8`（0.1.4–0.1.8 无破坏性变更）：新增 `jupyter` 插件（0.1.7）、`git-authors` 插件（0.1.5）、`nav` 相对路径对齐 MkDocs、构建时报告缺失图片（0.1.6）、RSS 摘要改取渲染后正文并在浅克隆仓库时告警（0.1.7）、`serve` 模式镜像优化与视频 `poster` 处理（0.1.8），UI 更新至 v0.0.47。Dockerfile 除 `zensical==0.1.8` 外新增 Notebook 运行时依赖 `nbconvert>=7.2.9,<8` 与 `jupytext>=1.13.8,<2`。
 - 启用 `mkdocs-jupyter` 兼容插件（`zensical.toml` 的 `[project.plugins."mkdocs-jupyter"]`，TOML 键含连字符必须加引号；写成 `[project.plugins.jupyter]` 会被静默忽略并原样拷贝 `.ipynb`）。`include = ["notebooks/*.ipynb", "notebooks/**/*.ipynb"]` 只收 `docs/notebooks/`（glob 无 globstar 语义，两档都要写，只写 `**/` 会漏顶层文件），默认 `execute = false` 只展示已保存输出，故镜像无需 `ipykernel`。新增体验页 `docs/notebooks/notebook-demo.ipynb`：不进导航，由 `docs/lab/examples/index.md` 用相对 `.ipynb` 链接引用（实测 Zensical 会把 Markdown 里的 `.ipynb` 链接改写成渲染页 URL）；博客列表、RSS、llmstxt 仍只处理 `.md`，文章正文保持普通 Markdown 写链接即可。
 - 构建工具 Zensical 从 `0.0.66` 升级到 `0.1.3`。版本仍只固定在 `.github/workflows/Dockerfile`，`Makefile` 的 `PINNED_VERSION` 与 `ci.yml` 的 `Resolve image tag` 步骤自动推导镜像 tag；`zensical --version` 输出格式在新版仍是纯版本号，`Verify image version` 校验不会误判。
@@ -30,6 +31,8 @@
 - 博客插件保持不接入，`scripts/blog_macros.py` 与博客首页、年度页原样保留：官方 `blog` 插件不提供 `_CATEGORY_META` 自定义分类元数据、`annual_list()` 按月年度归档与「未收录分类」硬门禁。
 
 ### Fixed
+
+- 勘误「从经济到制度」系列：清理 `27-1` / `27-3` / `27-4` 残留的 `<Cite refs={...}/>` 标记与 `27-4` 的 `<AsyncImage .../>`、`<text ...>` 标签，修正 `27-7` 的 `<PRIVATE_PERSON>` 占位符为「美国」，对齐 `27-13` 索引标题与各篇 H1，并将 `27`~`27-4` 的分节标题层级由 `###` 统一为 `##`（子标题 `####` 同步调整为 `###`）。
 
 - 修复 0.1.3 将 `config.site_url` 规范化为带尾斜杠后，`overrides/main.html` 中 `{{ config.site_url }}/...` 拼接产生双斜杠的问题：RSS autodiscovery 与 JSON-LD 使用的 `og_image` 现在输出单斜杠绝对 URL；`og:image` 标签已改由官方 social 插件输出。
 - 修正 README 中「Zensical 0.0.x 尚未实现 blog 插件」的过时描述：官方 blog 插件自 0.0.64 起可用，本站是主动选择不接入。
